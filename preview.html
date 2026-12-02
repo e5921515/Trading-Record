@@ -1,0 +1,3624 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090c11">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="交易紀錄">
+  <meta name="application-name" content="交易紀錄">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="洪銳翔的期貨與 CFD 交易紀錄與倉位試算。資料只存在你的裝置上。">
+  <title>交易紀錄 · 洪銳翔</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <style>
+/* 交易紀錄 · self-contained dark trading theme */
+:root {
+  --bg: #090c11;
+  --bg-soft: #0e131a;
+  --elev: #121822;
+  --elev-2: #181f2b;
+  --hover: #1e2633;
+  --line: #263041;
+  --line-2: #374255;
+  --text: #e8eef6;
+  --dim: #97a1b2;
+  --mute: #6d7788;
+  --accent: #5eead4;
+  --accent-dim: rgba(94, 234, 212, 0.12);
+  --blue: #6aa7ff;
+  --gold: #e7c36b;
+  --green: #3ddc97;
+  --green-bg: rgba(61, 220, 151, 0.12);
+  --red: #f07178;
+  --red-bg: rgba(240, 113, 120, 0.12);
+  --warn: #f0b75a;
+  --warn-bg: rgba(240, 183, 90, 0.12);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans TC", "Segoe UI", system-ui, sans-serif;
+  --mono: "SF Mono", "Cascadia Mono", "JetBrains Mono", ui-monospace, Menlo,
+    Consolas, monospace;
+  --header-h: 52px;
+  --tabbar-h: 56px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; }
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  height: 100%;
+  height: 100dvh;
+  height: -webkit-fill-available;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  font-family: var(--font);
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(94, 234, 212, 0.06), transparent 50%),
+    radial-gradient(900px 400px at 100% 0%, rgba(106, 167, 255, 0.05), transparent 45%),
+    var(--bg);
+  color: var(--text);
+  height: 100%;
+  height: 100dvh;
+  height: -webkit-fill-available;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  display: flex;
+  flex-direction: column;
+}
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button, a, .chk, .calc-head, .seg button, [data-act], [role="button"] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: rgba(94, 234, 212, 0.18);
+  touch-action: manipulation;
+}
+input[type="text"],
+input[type="url"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="email"],
+select,
+textarea {
+  font-size: 16px !important;
+  line-height: 1.3;
+}
+input[type="checkbox"] { -webkit-appearance: checkbox; appearance: auto; }
+input[type="text"],
+input[type="url"],
+input[type="number"],
+input[type="email"],
+select,
+textarea {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+a { color: var(--accent); }
+
+/* Header */
+.header, .app-header {
+  position: relative; z-index: 40;
+  flex: 0 0 auto;
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
+  background: rgba(9, 12, 17, 0.94);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner, .app-header {
+  max-width: 1280px;
+  margin: 0 auto;
+  width: 100%;
+  padding: calc(8px + var(--safe-top)) calc(16px + var(--safe-right)) 8px calc(16px + var(--safe-left));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: calc(52px + var(--safe-top));
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.logo {
+  width: 40px; height: 40px; flex: 0 0 40px;
+  border-radius: 11px;
+  background: linear-gradient(160deg, #1a2a32, #0f1720);
+  border: 1px solid rgba(94, 234, 212, 0.3);
+  display: grid; place-items: center;
+}
+.brand h1 {
+  margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.02em;
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+}
+.brand .user { color: var(--gold); font-weight: 650; }
+.sub {
+  margin: 2px 0 0;
+  color: var(--dim);
+  font-size: 12px;
+}
+.header-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+/* Buttons */
+.btn {
+  appearance: none;
+  border: 1px solid var(--line-2);
+  background: var(--elev-2);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.btn:hover { background: var(--hover); border-color: #4a5568; }
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: linear-gradient(180deg, #5eead4, #3fc4b0);
+  color: #06221d;
+  border-color: transparent;
+  font-weight: 750;
+}
+.btn-primary:hover { filter: brightness(1.05); background: linear-gradient(180deg, #7ff0dc, #3fc4b0); }
+.btn-ghost { background: transparent; }
+.btn-danger { border-color: rgba(240, 113, 120, 0.45); color: #ffb4b7; }
+.btn-danger:hover { background: var(--red-bg); }
+.btn-sm { min-height: 32px; padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+.icon-btn { width: 38px; padding: 0; }
+
+/* Layout */
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px calc(20px + var(--safe-right)) calc(80px + var(--safe-bottom)) calc(20px + var(--safe-left)); }
+#storageWarn {
+  margin: 0 calc(20px + var(--safe-right)) 12px calc(20px + var(--safe-left));
+  max-width: 1280px;
+}
+#storageWarn.wrap-warn { margin-left: auto; margin-right: auto; }
+
+.grid-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 40%), var(--elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.kpi .label {
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.kpi .value {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 700;
+  margin-top: 6px;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.kpi .hint { margin-top: 4px; color: var(--mute); font-size: 11px; }
+.pos { color: var(--green) !important; }
+.neg { color: var(--red) !important; }
+.neu { color: var(--dim) !important; }
+
+.section-title {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin: 0 0 12px;
+}
+.section-title h2 {
+  margin: 0; font-size: 15px; font-weight: 700;
+}
+.section-title .hint { color: var(--mute); font-size: 12px; font-weight: 500; }
+
+.row-2 {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+.chart-wrap { position: relative; height: 280px; }
+#equityChart { width: 100%; height: 100%; display: block; }
+.chart-empty, .empty {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  color: var(--mute); text-align: center; gap: 8px; font-size: 13px;
+}
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: #0c1118;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  display: none;
+  z-index: 5;
+  white-space: nowrap;
+  box-shadow: var(--shadow);
+}
+
+/* Breakdown table */
+.break-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.break-table th, .break-table td {
+  text-align: right; padding: 8px 8px; border-bottom: 1px solid var(--line);
+}
+.break-table th:first-child, .break-table td:first-child { text-align: left; }
+.break-table th { color: var(--mute); font-weight: 600; font-size: 11px; letter-spacing: 0.04em; }
+.break-table tr:last-child td { border-bottom: 0; }
+.break-table td.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Calculator */
+.calc {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--elev);
+  overflow: hidden;
+}
+.calc-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 12px 16px;
+  cursor: pointer; user-select: none;
+  background: var(--elev-2);
+  border-bottom: 1px solid var(--line);
+}
+.calc-head h2 { margin: 0; font-size: 15px; }
+.calc-body { padding: 16px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 18px; }
+.calc.collapsed .calc-body { display: none; }
+.calc.collapsed .calc-head { border-bottom: 0; }
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 12px;
+}
+.form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.form-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field.span-2 { grid-column: span 2; }
+.field.span-3 { grid-column: span 3; }
+.field.span-4 { grid-column: span 4; }
+.field label, .chk {
+  font-size: 12px; color: var(--dim); font-weight: 600;
+}
+.field input, .field select, .field textarea, .field .ctrl {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 16px; /* prevent iOS zoom */
+  min-height: 40px;
+  outline: none;
+}
+.field textarea { min-height: 80px; resize: vertical; font-size: 14px; line-height: 1.5; }
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+.chk {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.chk input { accent-color: var(--accent); width: 16px; height: 16px; }
+.chk.on { border-color: rgba(94, 234, 212, 0.45); background: var(--accent-dim); }
+.result-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.result-box .big {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.result-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.result-row span:first-child { color: var(--dim); }
+.warn-list { display: flex; flex-direction: column; gap: 8px; }
+.warn {
+  background: var(--warn-bg);
+  color: var(--gold);
+  border: 1px solid rgba(240, 183, 90, 0.3);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+.ok-tag {
+  background: var(--green-bg);
+  color: var(--green);
+  border: 1px solid rgba(61, 220, 151, 0.3);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.bad-tag {
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid rgba(240, 113, 120, 0.3);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* Filters + list */
+.toolbar {
+  margin-top: 18px;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: end;
+  justify-content: space-between;
+}
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.filter-field { display: flex; flex-direction: column; gap: 4px; }
+.filter-field label { font-size: 11px; color: var(--mute); font-weight: 600; }
+.filter-field input, .filter-field select {
+  background: var(--elev);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  padding: 7px 8px;
+  font-size: 16px;
+  min-height: 40px;
+}
+.seg {
+  display: inline-flex; background: var(--elev); border: 1px solid var(--line-2);
+  border-radius: 8px; overflow: hidden;
+}
+.seg button {
+  border: 0; background: transparent; color: var(--dim);
+  padding: 0 12px; min-height: 36px; font-weight: 650; font-size: 13px;
+}
+.seg button.on { background: var(--hover); color: var(--text); }
+.list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 0 10px; }
+.list-head h2 { margin: 0; font-size: 16px; }
+.count-pill {
+  color: var(--dim); font-size: 12px; font-weight: 600;
+  background: var(--elev-2); border: 1px solid var(--line);
+  border-radius: 999px; padding: 2px 8px;
+}
+
+table.trades { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.trades th, table.trades td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+table.trades th {
+  color: var(--mute); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.04em; position: sticky; top: 0;
+  background: var(--elev);
+}
+table.trades td.mono, table.trades th.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+table.trades tr:hover td { background: rgba(255,255,255,0.02); }
+.dir-pill, .reason-pill, .type-pill {
+  display: inline-flex; align-items: center;
+  border-radius: 999px; padding: 2px 8px;
+  font-size: 11px; font-weight: 750;
+}
+.dir-long { background: var(--green-bg); color: var(--green); }
+.dir-short { background: var(--red-bg); color: var(--red); }
+.reason-target { background: var(--green-bg); color: var(--green); }
+.reason-stop { background: var(--red-bg); color: var(--red); }
+.reason-manual { background: rgba(106,167,255,0.12); color: var(--blue); }
+.reason-be { background: var(--warn-bg); color: var(--gold); }
+.type-pill { background: var(--elev-2); color: var(--dim); border: 1px solid var(--line); }
+.dots { display: inline-flex; gap: 3px; }
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #2a3342; display: inline-block;
+}
+.dot.on { background: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--elev);
+}
+
+/* Mobile cards */
+.cards { display: flex; flex-direction: column; gap: 10px; }
+.trade-card {
+  background: var(--elev);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  border-left: 3px solid var(--line-2);
+}
+.trade-card.long { border-left-color: var(--green); }
+.trade-card.short { border-left-color: var(--red); }
+.tc-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.tc-meta { color: var(--mute); font-size: 12px; margin-top: 4px; }
+.tc-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin-top: 10px; font-size: 12px;
+}
+.tc-grid .k { color: var(--mute); }
+.tc-grid .v { font-family: var(--mono); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.tc-pnl { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-family: var(--mono); font-weight: 700; }
+.tc-actions { display: flex; gap: 6px; margin-top: 10px; }
+
+/* Modal */
+.overlay {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 12px;
+  overflow: auto;
+}
+.overlay.open { display: flex; }
+.modal {
+  width: min(880px, 100%);
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  background: var(--elev);
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+}
+.modal header, .modal footer { flex: 0 0 auto; background: var(--elev); }
+.modal .body { overflow: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.modal-sm { width: min(440px, 100%); }
+.modal header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-bottom: 1px solid var(--line);
+}
+.modal header h3 { margin: 0; font-size: 16px; }
+.modal .body { padding: 16px; }
+.modal footer {
+  display: flex; justify-content: flex-end; gap: 8px;
+  padding: 12px 16px; border-top: 1px solid var(--line);
+}
+.live-metrics {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+  margin-top: 12px;
+}
+.live-metrics .m {
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px;
+}
+.live-metrics .k { font-size: 11px; color: var(--mute); }
+.live-metrics .v { font-family: var(--mono); font-weight: 700; margin-top: 2px; font-size: 13px; }
+.shot-preview { margin-top: 8px; max-width: 100%; max-height: 180px; border-radius: 8px; border: 1px solid var(--line); display: none; }
+
+/* Toast */
+#toasts {
+  position: fixed;
+  right: calc(16px + var(--safe-right));
+  bottom: calc(12px + var(--tabbar-h) + var(--safe-bottom));
+  z-index: 100;
+  display: flex; flex-direction: column; gap: 8px;
+  max-width: min(360px, calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
+}
+.toast {
+  background: #141b25;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+
+/* Misc */
+.hidden { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); border: 0;
+}
+.legend { display: flex; gap: 12px; flex-wrap: wrap; color: var(--mute); font-size: 11px; }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+footer.page-foot {
+  margin-top: 28px; color: var(--mute); font-size: 12px; text-align: center;
+}
+.help {
+  color: var(--mute); font-size: 12px; line-height: 1.6;
+}
+.help p { margin: 0 0 8px; }
+
+@media (max-width: 1100px) {
+  .grid-kpis { grid-template-columns: repeat(3, 1fr); }
+  .live-metrics { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 800px) {
+  .filter-field input, .filter-field select, .seg button { font-size: 16px; }
+  .brand h1 { font-size: 16px; }
+  .sub { display: none; }
+  .grid-kpis { grid-template-columns: repeat(2, 1fr); }
+  .kpi .value { font-size: 18px; }
+  .row-2, .calc-body, .form-grid, .form-grid.cols-3, .form-grid.cols-4 { grid-template-columns: 1fr; }
+  .field.span-2, .field.span-3, .field.span-4 { grid-column: span 1; }
+  .hide-mobile { display: none !important; }
+  .cards { display: flex; }
+  .chart-wrap { height: 220px; }
+  .live-metrics { grid-template-columns: repeat(2, 1fr); }
+  .checks { grid-template-columns: 1fr; }
+  .overlay { padding: 0; align-items: stretch; }
+  .modal { width: 100%; height: 100%; height: 100dvh; max-height: 100%; max-height: 100dvh; min-height: 100%; border-radius: 0; margin: 0; }
+  .modal header { padding-top: max(14px, var(--safe-top)); padding-left: max(16px, var(--safe-left)); padding-right: max(16px, var(--safe-right)); }
+  .modal footer { padding-bottom: max(12px, var(--safe-bottom)); padding-left: max(16px, var(--safe-left)); padding-right: max(16px, var(--safe-right)); }
+  .modal .body { padding-left: max(16px, var(--safe-left)); padding-right: max(16px, var(--safe-right)); }
+  .wrap { padding: 0; }
+  .header-inner { padding-left: calc(12px + var(--safe-left)); padding-right: calc(12px + var(--safe-right)); }
+
+}
+@media (min-width: 801px) {
+  .hide-desktop { display: none !important; }
+}
+
+#iosInstallHint, #storageWarn { margin-top: 12px; }
+.export-actions { display: flex; flex-direction: column; gap: 8px; }
+.export-actions .btn, .export-actions a.btn { width: 100%; text-decoration: none; }
+
+
+/* ========== v2 app shell: swipeable tabs ========== */
+body { touch-action: auto; } /* allow pan on scroller; buttons still use manipulation via earlier rule */
+
+.app-header .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.app-header h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.02em; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.app-header .sub { margin: 1px 0 0; color: var(--mute); font-size: 12px; display: block !important; }
+
+.banners { flex: 0 0 auto; }
+.banner {
+  margin: 0;
+  padding: 8px 16px 8px calc(16px + var(--safe-left));
+  padding-right: calc(16px + var(--safe-right));
+  font-size: 12px;
+  line-height: 1.5;
+}
+.banner.warn { border-bottom: 1px solid rgba(240, 183, 90, 0.3); }
+.banner.help { border-bottom: 1px solid var(--line); background: var(--elev); }
+
+.tabs-scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: none;
+  overscroll-behavior-y: none;
+  scrollbar-width: none;
+}
+.tabs-scroller::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+.tab-panel {
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100vw;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  overscroll-behavior-x: none;
+  padding: 14px calc(16px + var(--safe-right)) 24px calc(16px + var(--safe-left));
+}
+
+.tab-bar {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--line);
+  background: rgba(9, 12, 17, 0.94);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
+  padding: 4px 4px calc(4px + var(--safe-bottom));
+  padding-left: max(4px, var(--safe-left));
+  padding-right: max(4px, var(--safe-right));
+  z-index: 50;
+}
+.tab-bar button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 4px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border-radius: 10px;
+}
+.tab-bar button svg { width: 22px; height: 22px; display: block; }
+.tab-bar button.on,
+.tab-bar button[aria-selected="true"] {
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+/* Fold / accordion */
+.fold {
+  background: var(--elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-top: 12px;
+  overflow: hidden;
+}
+.fold > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  user-select: none;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after {
+  content: "＋";
+  color: var(--mute);
+  font-weight: 500;
+  font-size: 16px;
+}
+.fold[open] > summary::after { content: "−"; }
+.fold .fold-body { padding: 0 14px 14px; }
+.fold .hint { color: var(--mute); font-size: 12px; font-weight: 500; display: block; margin-top: 2px; }
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(180deg, transparent, var(--bg) 18%);
+  padding: 12px 0 4px;
+}
+.form-actions .btn { flex: 1; min-height: 44px; }
+
+.panel-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.panel-title h2 { margin: 0; font-size: 18px; font-weight: 750; }
+.panel-title .hint { color: var(--mute); font-size: 12px; }
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.chip {
+  appearance: none;
+  border: 1px solid var(--line-2);
+  background: var(--elev);
+  color: var(--dim);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 650;
+  min-height: 34px;
+}
+.chip.on { background: var(--accent-dim); border-color: rgba(94, 234, 212, 0.45); color: var(--accent); }
+
+.filters { margin: 0 0 12px; }
+.toolbar { margin-top: 0; }
+.list-head { margin-top: 4px; }
+
+.data-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.data-actions .btn { width: 100%; min-height: 44px; }
+.data-actions .span-2 { grid-column: span 2; }
+
+.point-hint { color: var(--mute); font-size: 11px; line-height: 1.45; margin: 0; }
+
+.live-metrics { margin-top: 12px; }
+.calc { margin-top: 0; border: 0; background: transparent; }
+.calc-body { display: block; padding: 0; }
+.calc-head { display: none; }
+
+.settings-block { margin-top: 14px; }
+.settings-block h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dim);
+}
+
+.grid-kpis { margin-bottom: 14px; }
+.row-2 { margin-top: 0; }
+
+@media (max-width: 800px) {
+  .form-grid, .form-grid.cols-3, .form-grid.cols-4 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .field.span-2, .field.span-3, .field.span-4 { grid-column: span 2; }
+  .grid-kpis { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .row-2 { grid-template-columns: 1fr; }
+  .live-metrics { grid-template-columns: repeat(2, 1fr); }
+  .hide-mobile { display: none !important; }
+  .sub { display: block; }
+}
+@media (min-width: 801px) {
+  .tab-panel { padding-left: max(24px, var(--safe-left)); padding-right: max(24px, var(--safe-right)); }
+  .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+}
+
+@media all and (display-mode: standalone) {
+  #iosInstallHint { display: none !important; }
+}
+
+.table-wrap { margin-bottom: 10px; }
+footer.page-foot { margin-top: 18px; }
+
+.fold:not([open]) > :not(summary) { display: none !important; }
+
+  </style>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <path d="M3 16.5L8 9.5L12 13L19 5" stroke="#5eead4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 5H19V10" stroke="#5eead4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>交易紀錄 <span class="user">洪銳翔</span></h1>
+      <p class="sub" id="headerSub">新增交易</p>
+    </div>
+  </div>
+</header>
+
+<div class="banners">
+  <div id="storageWarn" class="banner warn hidden" role="alert">這個瀏覽器目前無法儲存資料（常見於私密模式）。請改用一般 Safari 分頁，並先匯出備份。</div>
+  <p id="iosInstallHint" class="banner help hidden">在 Safari 點底部分享鈕，選擇「加入主畫面」，之後就能像 App 一樣開啟。請不要用「檔案」App 直接開 HTML，iPhone 不會執行裡面的程式。</p>
+</div>
+
+<div class="tabs-scroller" id="tabsScroller">
+  <!-- 新增交易 -->
+  <section class="tab-panel" id="panel-new" data-tab="new" aria-labelledby="tab-new">
+    <div class="panel-title">
+      <h2 id="tradeFormTitle">新增交易</h2>
+      <span class="hint" id="tradeFormHint">填完後按儲存</span>
+    </div>
+    <form id="tradeForm" onsubmit="return false;">
+      <div class="form-grid">
+        <div class="field span-2">
+          <label for="fDatetime">進場日期時間（台北）</label>
+          <input id="fDatetime" type="datetime-local" step="60" required autocomplete="off">
+        </div>
+        <div class="field span-2">
+          <label for="fPreset">標的</label>
+          <select id="fPreset">
+            <option value="MNQ">MNQ 微型納斯達克（每點 $2）</option>
+            <option value="US100">US100 CFD（每點價值可自訂）</option>
+            <option value="MES">MES 微型標普（每點 $5）</option>
+            <option value="NQ">NQ 納斯達克（每點 $20）</option>
+            <option value="ES">ES 標普（每點 $50）</option>
+            <option value="custom">自訂</option>
+          </select>
+        </div>
+        <div class="field span-2 hidden" id="customCodeWrap">
+          <label for="fContract">合約代碼</label>
+          <input id="fContract" type="text" value="MNQ" autocomplete="off">
+        </div>
+        <div class="field span-2 hidden" id="us100PointWrap">
+          <label for="fPoint">每點價值（每手 $）</label>
+          <input id="fPoint" type="number" inputmode="decimal" min="0" step="0.01" value="2">
+          <p class="point-hint">各券商點值不同，請填你帳戶「1 手」對應的每點美元價值，預設 $1。</p>
+        </div>
+        <div class="field">
+          <label>方向</label>
+          <div class="seg" role="group" aria-label="方向">
+            <button type="button" class="on" id="fDirLong">多</button>
+            <button type="button" id="fDirShort">空</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fSize" id="fSizeLabel">口數</label>
+          <input id="fSize" type="number" inputmode="decimal" min="0.01" step="1" value="1">
+        </div>
+        <div class="field">
+          <label for="fEntry">進場價</label>
+          <input id="fEntry" type="number" inputmode="decimal" step="0.25">
+        </div>
+        <div class="field">
+          <label for="fStop">停損價</label>
+          <input id="fStop" type="number" inputmode="decimal" step="0.25">
+        </div>
+        <div class="field">
+          <label for="fTarget">目標價</label>
+          <input id="fTarget" type="number" inputmode="decimal" step="0.25">
+        </div>
+        <div class="field">
+          <label for="fExit">出場價（空白＝未平倉）</label>
+          <input id="fExit" type="number" inputmode="decimal" step="0.25">
+        </div>
+      </div>
+
+      <div class="live-metrics" aria-live="polite">
+        <div class="m"><div class="k">停損距離</div><div class="v mono" id="mStopDist">—</div></div>
+        <div class="m"><div class="k">計畫盈虧比</div><div class="v mono" id="mRR">—</div></div>
+        <div class="m"><div class="k">結果點數</div><div class="v mono" id="mPts">—</div></div>
+        <div class="m"><div class="k">淨損益</div><div class="v mono" id="mNet">—</div></div>
+        <div class="m"><div class="k">R 倍數</div><div class="v mono" id="mR">—</div></div>
+      </div>
+      <div id="formWarns" class="warn-list" style="margin-top:10px"></div>
+
+      <details class="fold" id="calcPanel">
+        <summary>倉位試算<span class="hint" style="font-weight:500;margin-left:8px;">依進場／停損與風險比例建議倉位</span></summary>
+        <div class="fold-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="calcAccount">帳戶權益（$）</label>
+              <input id="calcAccount" type="number" inputmode="decimal" min="0" step="1" value="10000">
+            </div>
+            <div class="field">
+              <label for="calcRisk">單筆風險（%）</label>
+              <input id="calcRisk" type="number" inputmode="decimal" min="0" step="0.1" value="1">
+            </div>
+          </div>
+          <div class="result-box" id="calcResult" style="margin-top:12px"></div>
+        </div>
+      </details>
+
+      <details class="fold" id="advancedFold">
+        <summary>共振、停損與備註</summary>
+        <div class="fold-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="fReason">出場原因</label>
+              <select id="fReason">
+                <option value="">未選</option>
+                <option value="target">止盈</option>
+                <option value="stop">止損</option>
+                <option value="manual">手動</option>
+                <option value="be">保本</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fStopType">停損類型</label>
+              <select id="fStopType">
+                <option value="1H">1H 影線</option>
+                <option value="5M">5M 型態</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fCommission">單邊手續費（每口／每手）</label>
+              <input id="fCommission" type="number" inputmode="decimal" step="0.01" value="1.24">
+            </div>
+            <div class="field">
+              <label for="fTick">最小跳動</label>
+              <input id="fTick" type="number" inputmode="decimal" step="0.01" value="0.25">
+            </div>
+            <div class="field span-2" id="advancedPointWrap">
+              <label for="fPointAdvanced">每點價值（$）</label>
+              <input id="fPointAdvanced" type="number" inputmode="decimal" min="0" step="0.01" value="2">
+              <p class="point-hint">期貨通常固定（MNQ $2）。若上面已顯示 US100 點值欄位，兩者會同步。</p>
+            </div>
+            <div class="field span-2">
+              <label>共振條件</label>
+              <div class="checks">
+                <label class="chk"><input type="checkbox" id="f_h1ema200"> 1H EMA200順勢</label>
+                <label class="chk"><input type="checkbox" id="f_m5ema200"> 5M EMA200同向</label>
+                <label class="chk"><input type="checkbox" id="f_h1snr"> 1H SNR</label>
+                <label class="chk"><input type="checkbox" id="f_m5snr"> 5M SNR型態</label>
+                <label class="chk"><input type="checkbox" id="f_fresh"> Fresh價位</label>
+              </div>
+            </div>
+            <div class="field span-2">
+              <label for="fNotes">備註</label>
+              <textarea id="fNotes" placeholder="例如：為什麼進場、盤感、執行有沒有跑掉"></textarea>
+            </div>
+            <div class="field span-2">
+              <label for="fShot">截圖網址（選填）</label>
+              <input id="fShot" type="url" placeholder="https://…">
+              <img id="shotPreview" class="shot-preview" alt="交易截圖預覽">
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="form-actions">
+        <button class="btn btn-ghost" type="button" id="btnCancelTrade">取消</button>
+        <button class="btn btn-primary" type="button" id="btnSaveTrade">儲存</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 紀錄 -->
+  <section class="tab-panel" id="panel-list" data-tab="list" aria-labelledby="tab-list">
+    <div class="panel-title">
+      <h2>交易明細 <span class="count-pill" id="tradeCount">0 筆</span></h2>
+      <button class="btn btn-sm btn-primary" type="button" id="btnNew">新增</button>
+    </div>
+    <details class="fold" id="filterFold">
+      <summary>篩選<span class="hint" style="font-weight:500;margin-left:8px;">日期、方向、標的</span></summary>
+      <div class="fold-body">
+    <div class="toolbar">
+      <div class="filters">
+        <div class="filter-field">
+          <label for="filterFrom">日期從</label>
+          <input id="filterFrom" type="date" autocomplete="off">
+        </div>
+        <div class="filter-field">
+          <label for="filterTo">日期到</label>
+          <input id="filterTo" type="date" autocomplete="off">
+        </div>
+        <div class="filter-field">
+          <label>方向</label>
+          <div class="seg" id="dirSeg" role="group">
+            <button type="button" class="on" data-dir="all">全部</button>
+            <button type="button" data-dir="long">多</button>
+            <button type="button" data-dir="short">空</button>
+          </div>
+        </div>
+        <div class="filter-field">
+          <label for="filterContract">標的</label>
+          <select id="filterContract"><option value="all">全部標的</option></select>
+        </div>
+        <div class="filter-field">
+          <label for="filterStopType">停損類型</label>
+          <select id="filterStopType">
+            <option value="all">全部</option>
+            <option value="1H">1H 影線</option>
+            <option value="5M">5M 型態</option>
+          </select>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="btnResetFilters" type="button">清除篩選</button>
+      </div>
+    </div>
+      </div>
+    </details>
+
+    <div class="table-wrap hide-mobile">
+      <table class="trades">
+        <thead>
+          <tr>
+            <th>時間（台北）</th>
+            <th>方向／標的</th>
+            <th>進場</th>
+            <th>停損</th>
+            <th>目標</th>
+            <th>出場</th>
+            <th>原因</th>
+            <th>點數</th>
+            <th>淨損益</th>
+            <th>R</th>
+            <th>停損／共振</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tradeTableBody"></tbody>
+      </table>
+    </div>
+    <div class="cards" id="tradeCards"></div>
+    <p class="empty" id="listEmpty" style="position:relative;min-height:160px;display:none;">還沒有交易。到「新增」分頁記第一筆。</p>
+  </section>
+
+  <!-- 統計 -->
+  <section class="tab-panel" id="panel-stats" data-tab="stats" aria-labelledby="tab-stats">
+    <div class="panel-title">
+      <h2>績效統計</h2>
+      <span class="hint">依目前篩選條件</span>
+    </div>
+    <div class="chips" id="statsContractChips" aria-label="依標的篩選"></div>
+    <section class="grid-kpis" aria-label="績效總覽">
+      <article class="card kpi"><div class="label">已平倉筆數</div><div class="value" id="kpiTotal">0</div><div class="hint" id="kpiWinHint">尚無已平倉交易</div></article>
+      <article class="card kpi"><div class="label">勝率</div><div class="value" id="kpiWinRate">—</div><div class="hint">含保本／平手在分母</div></article>
+      <article class="card kpi"><div class="label">平均 R</div><div class="value" id="kpiAvgR">—</div><div class="hint">淨損益 ÷ 計畫風險</div></article>
+      <article class="card kpi"><div class="label">獲利因子</div><div class="value" id="kpiPF">—</div><div class="hint">獲利總和 ÷ 虧損總和</div></article>
+      <article class="card kpi"><div class="label">淨損益</div><div class="value" id="kpiNet">—</div><div class="hint">已扣來回手續費</div></article>
+      <article class="card kpi"><div class="label">平均盈／虧</div><div class="value" id="kpiAvgWL" style="font-size:16px">—</div><div class="hint">以淨損益計算</div></article>
+      <article class="card kpi"><div class="label">最大回撤</div><div class="value" id="kpiDD">—</div><div class="hint">權益曲線高點到低點</div></article>
+      <article class="card kpi"><div class="label">最長連虧</div><div class="value" id="kpiStreak">0 筆</div><div class="hint">連續淨虧的筆數</div></article>
+      <article class="card kpi"><div class="label">期望值</div><div class="value" id="kpiExp" style="font-size:16px">—</div><div class="hint">平均每筆淨損益</div></article>
+    </section>
+
+    <div class="row-2">
+      <section class="card">
+        <div class="section-title">
+          <h2>權益曲線</h2>
+          <span class="hint">依進場時間累計淨損益，起點為 $0</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="equityChart" width="800" height="280" aria-label="權益曲線"></canvas>
+          <div class="chart-tooltip" id="chartTip"></div>
+          <div class="chart-empty" id="chartEmpty">平倉第一筆交易後，這裡會畫出權益曲線。</div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="section-title">
+          <h2>分類表現</h2>
+          <span class="hint">同一組篩選條件</span>
+        </div>
+        <div style="overflow:auto">
+          <table class="break-table">
+            <thead>
+              <tr><th>分類</th><th>筆數</th><th>勝率</th><th>平均 R</th><th>淨損益</th></tr>
+            </thead>
+            <tbody id="breakBody"></tbody>
+          </table>
+        </div>
+        <p class="legend" style="margin:12px 0 0">
+          <span><i style="background:var(--accent)"></i>綠點＝已勾選的共振條件（左到右：1H EMA200、5M EMA200、1H SNR、5M SNR、Fresh）</span>
+        </p>
+      </section>
+    </div>
+  </section>
+
+  <!-- 設定／資料 -->
+  <section class="tab-panel" id="panel-settings" data-tab="settings" aria-labelledby="tab-settings">
+    <div class="panel-title">
+      <h2>設定與資料</h2>
+    </div>
+
+    <section class="card settings-block">
+      <h3>帳戶與風險</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="sAccount">預設帳戶權益（$）</label>
+          <input id="sAccount" type="number" inputmode="decimal" min="0" step="1">
+        </div>
+        <div class="field">
+          <label for="sRisk">預設單筆風險（%）</label>
+          <input id="sRisk" type="number" inputmode="decimal" min="0" step="0.1">
+        </div>
+        <div class="field">
+          <label for="sMinRR">最低計畫盈虧比警示</label>
+          <input id="sMinRR" type="number" inputmode="decimal" min="0" step="0.1" value="1.5">
+        </div>
+        <div class="field">
+          <label for="sMaxStop">停損距離上限（點）</label>
+          <input id="sMaxStop" type="number" inputmode="decimal" min="0" step="1" value="150">
+        </div>
+        <div class="field">
+          <label for="sCommission">預設單邊手續費（期貨）</label>
+          <input id="sCommission" type="number" inputmode="decimal" step="0.01" value="1.24">
+        </div>
+        <div class="field">
+          <label for="sContract">預設標的</label>
+          <select id="sContract">
+            <option value="MNQ">MNQ</option>
+            <option value="US100">US100 CFD</option>
+            <option value="MES">MES</option>
+            <option value="NQ">NQ</option>
+            <option value="ES">ES</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sPoint">預設每點價值（$）</label>
+          <input id="sPoint" type="number" inputmode="decimal" step="0.01">
+        </div>
+        <div class="field">
+          <label for="sTick">預設最小跳動</label>
+          <input id="sTick" type="number" inputmode="decimal" step="0.01">
+        </div>
+        <div class="field span-2">
+          <label for="sUs100Point">US100 CFD 每點價值（每手 $）</label>
+          <input id="sUs100Point" type="number" inputmode="decimal" min="0" step="0.01" value="1">
+          <p class="point-hint">只套用在 US100 CFD。各券商不同，請改成你帳戶 1 手的點值，預設 $1。</p>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="button" id="btnSaveSettings">儲存設定</button>
+      </div>
+    </section>
+
+    <section class="card settings-block">
+      <h3>備份與還原</h3>
+      <p class="help">資料只存在這台裝置的瀏覽器，不會上傳。換手機、換瀏覽器或清掉網站資料前，請先備份 JSON。</p>
+      <div class="data-actions">
+        <button class="btn" id="btnExportCsv" type="button">匯出 CSV</button>
+        <button class="btn" id="btnExportJson" type="button">備份 JSON</button>
+        <button class="btn" id="btnImportCsv" type="button">匯入 CSV</button>
+        <button class="btn" id="btnImportJson" type="button">還原 JSON</button>
+        <button class="btn span-2" id="btnSample" type="button">載入範例資料</button>
+        <button class="btn btn-danger span-2" id="btnClear" type="button">清空全部</button>
+      </div>
+    </section>
+
+    <section class="card settings-block">
+      <h3>計算說明</h3>
+      <div class="help">
+        <p>R 倍數＝（點數損益 × 每點價值 × 口數或手數 − 來回手續費）÷（停損距離 × 每點價值 × 口數或手數）。</p>
+        <p>MNQ 每點 $2、MES $5、NQ $20、ES $50。US100 CFD 的每點價值依券商而異，可在設定裡改，預設每手 $1。</p>
+        <p>期貨手續費按「單邊 × 2 × 口數」扣除，預設單邊 1.24。CFD 預設手續費為 0（點差通常已含在報價裡），需要的話可在單筆交易中自行填寫。</p>
+        <p>時間以亞洲／台北時區記錄。</p>
+      </div>
+    </section>
+  </section>
+</div>
+
+<nav class="tab-bar" role="tablist" aria-label="主要分類">
+  <button type="button" role="tab" id="tab-new" data-tab="new" aria-controls="panel-new" aria-selected="true" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    <span>新增</span>
+  </button>
+  <button type="button" role="tab" id="tab-list" data-tab="list" aria-controls="panel-list" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 7h12M8 12h12M8 17h12"/><path d="M4 7h.01M4 12h.01M4 17h.01"/></svg>
+    <span>紀錄</span>
+  </button>
+  <button type="button" role="tab" id="tab-stats" data-tab="stats" aria-controls="panel-stats" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3.5-4 3 2.5L20 7"/></svg>
+    <span>統計</span>
+  </button>
+  <button type="button" role="tab" id="tab-settings" data-tab="settings" aria-controls="panel-settings" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4"/></svg>
+    <span>設定</span>
+  </button>
+</nav>
+
+<input class="sr-only" id="fileInput" type="file" accept=".csv,.json,.txt,text/csv,text/plain,application/json,application/octet-stream">
+<div id="toasts" aria-live="polite"></div>
+
+<div class="overlay" id="exportSheet" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+  <div class="modal modal-sm">
+    <header>
+      <h3 id="exportTitle">匯出檔案</h3>
+      <button class="btn btn-ghost icon-btn" type="button" data-close="exportSheet" aria-label="關閉">✕</button>
+    </header>
+    <div class="body">
+      <p class="help">iPhone 通常不會直接把檔案存到「下載」。請用「分享」存到檔案 App，或先開啟檔案再從分享選單儲存。</p>
+      <p class="mono" id="exportFileName" style="margin:8px 0 14px;word-break:break-all;"></p>
+      <div class="export-actions">
+        <button class="btn btn-primary" type="button" id="btnShareFile">分享／存到檔案</button>
+        <a class="btn" id="exportOpenLink" href="#" target="_blank" rel="noopener">開啟檔案</a>
+        <button class="btn btn-ghost" type="button" id="btnExportCancel">完成</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * Trade journal calculation engine.
+ * Used both by the HTML UI (inlined) and by Node sanity tests.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+  root.TradeJournal = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  const STORAGE_KEY = "mnq-trade-journal-v1";
+  const TZ = "Asia/Taipei";
+  const VERSION = 1;
+
+  const PRESETS = {
+    MNQ: { pointValue: 2, tick: 0.25, label: "MNQ 微型納斯達克", sizeUnit: "口", sizeStep: 1, integerSize: true, defaultCommission: 1.24 },
+    MES: { pointValue: 5, tick: 0.25, label: "MES 微型標普", sizeUnit: "口", sizeStep: 1, integerSize: true, defaultCommission: 1.24 },
+    NQ: { pointValue: 20, tick: 0.25, label: "NQ 納斯達克", sizeUnit: "口", sizeStep: 1, integerSize: true, defaultCommission: 1.24 },
+    ES: { pointValue: 50, tick: 0.25, label: "ES 標普", sizeUnit: "口", sizeStep: 1, integerSize: true, defaultCommission: 1.24 },
+    US100: { pointValue: 1, tick: 0.1, label: "US100 CFD", sizeUnit: "手", sizeStep: 0.1, integerSize: false, defaultCommission: 0 },
+  };
+
+  function normalizeContractCode(name) {
+    if (name == null || String(name).trim() === "") return "MNQ";
+    const s = String(name).trim();
+    const compact = s.toUpperCase().replace(/[\s._-]+/g, "");
+    if (compact === "US100" || compact === "US100CFD") return "US100";
+    if (PRESETS[s]) return s;
+    const upper = s.toUpperCase();
+    if (PRESETS[upper]) return upper;
+    return s;
+  }
+
+  function presetOf(contract) {
+    return PRESETS[normalizeContractCode(contract)] || null;
+  }
+
+  function sizeUnit(contract) {
+    const p = presetOf(contract);
+    return p && p.sizeUnit ? p.sizeUnit : "口";
+  }
+
+  function sizeStepOf(contract) {
+    const p = presetOf(contract);
+    return p && p.sizeStep ? p.sizeStep : 1;
+  }
+
+  function instrumentLabel(contract) {
+    const code = normalizeContractCode(contract);
+    const p = PRESETS[code];
+    return p && p.label ? p.label : (contract || "MNQ");
+  }
+
+  function defaultPointValueFor(contract, settings) {
+    const code = normalizeContractCode(contract);
+    if (code === "US100") {
+      const fromSettings = settings ? num(settings.us100PointValue) : null;
+      if (fromSettings != null && fromSettings > 0) return fromSettings;
+      return PRESETS.US100.pointValue;
+    }
+    if (PRESETS[code]) return PRESETS[code].pointValue;
+    return 2;
+  }
+
+  function floorToStep(raw, step) {
+    const st = num(step) != null && step > 0 ? step : 1;
+    if (st >= 1) return Math.floor(raw + 1e-10);
+    return round(Math.floor((raw + 1e-10) / st) * st, 6);
+  }
+
+  const EXIT_REASONS = {
+    target: "止盈",
+    stop: "止損",
+    manual: "手動",
+    be: "保本",
+  };
+
+  const DEFAULT_SETTINGS = {
+    accountSize: 10000,
+    riskPercent: 1,
+    maxStopPoints: 150,
+    minRR: 1.5,
+    defaultCommission: 1.24,
+    defaultContract: "MNQ",
+    defaultPointValue: 2,
+    defaultTick: 0.25,
+    us100PointValue: 1,
+    us100Tick: 0.1,
+  };
+
+  const CONFLUENCE_KEYS = [
+    ["h1ema200", "1H EMA200順勢"],
+    ["m5ema200", "5M EMA200同向"],
+    ["h1snr", "1H SNR"],
+    ["m5snr", "5M SNR型態"],
+    ["fresh", "Fresh價位"],
+  ];
+
+  function num(v) {
+    if (v === "" || v === null || v === undefined) return null;
+    const n = typeof v === "number" ? v : parseFloat(String(v).replace(/,/g, ""));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function round(n, d) {
+    if (n == null || !Number.isFinite(n)) return n;
+    const f = Math.pow(10, d);
+    return Math.round(n * f) / f;
+  }
+
+  function uid() {
+    if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+    return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+
+  function allConfluence(c) {
+    if (!c) return false;
+    return CONFLUENCE_KEYS.every(([k]) => !!c[k]);
+  }
+
+  /**
+   * Compute derived fields for a single trade.
+   * R multiple uses net $ (after round-trip commission) / planned risk $.
+   */
+  function computeTrade(t) {
+    const entry = num(t.entry);
+    const stop = num(t.stop);
+    const target = t.target === "" || t.target === undefined ? null : num(t.target);
+    const exit = t.exit === "" || t.exit === undefined || t.exit === null ? null : num(t.exit);
+    const size = num(t.size);
+    const pv = num(t.pointValue);
+    const comm = num(t.commission);
+    const dir = t.direction === "short" ? "short" : "long";
+
+    const stopDist =
+      entry != null && stop != null ? round(Math.abs(entry - stop), 6) : null;
+
+    let plannedRR = null;
+    if (stopDist && stopDist > 0 && target != null && entry != null) {
+      plannedRR = round(Math.abs(target - entry) / stopDist, 4);
+    }
+
+    const isOpen = exit == null;
+    let resultPts = null;
+    let gross = null;
+    let costs = null;
+    let net = null;
+    let r = null;
+    let risk = null;
+
+    if (size != null && size > 0 && pv != null && pv > 0 && stopDist != null) {
+      risk = round(stopDist * pv * size, 6);
+    }
+
+    if (!isOpen && entry != null && size != null && pv != null) {
+      resultPts = round(dir === "long" ? exit - entry : entry - exit, 6);
+      gross = round(resultPts * pv * size, 6);
+      costs = round((comm == null ? 0 : comm) * 2 * size, 6);
+      net = round(gross - costs, 6);
+      if (risk && risk > 0) r = round(net / risk, 4);
+    }
+
+    return {
+      entry,
+      stop,
+      target,
+      exit,
+      size,
+      pointValue: pv,
+      commission: comm,
+      direction: dir,
+      stopDist,
+      plannedRR,
+      resultPts,
+      gross,
+      costs,
+      net,
+      r,
+      risk,
+      isOpen,
+      isWin: !isOpen && net != null && net > 0,
+      isLoss: !isOpen && net != null && net < 0,
+      isBe: !isOpen && net != null && net === 0,
+      allConfluence: allConfluence(t.confluence),
+    };
+  }
+
+  function parseDateTime(s) {
+    if (!s) return null;
+    const str = String(s).trim();
+    // Already a datetime-local: YYYY-MM-DDTHH:MM[:SS]
+    let m = str.match(
+      /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/
+    );
+    if (!m) return null;
+    const y = +m[1],
+      mo = +m[2],
+      d = +m[3],
+      h = +(m[4] || 0),
+      mi = +(m[5] || 0),
+      se = +(m[6] || 0);
+    // Treat as Taipei wall clock by constructing a date whose UTC instant
+    // is the wall clock minus +08:00. For sorting we only need a comparable value.
+    const ts = Date.UTC(y, mo - 1, d, h, mi, se);
+    return { ts, y, mo, d, h, mi, se, input: toInputValue(y, mo, d, h, mi) };
+  }
+
+  function toInputValue(y, mo, d, h, mi) {
+    const p = (n) => String(n).padStart(2, "0");
+    return `${y}-${p(mo)}-${p(d)}T${p(h)}:${p(mi)}`;
+  }
+
+  function pad2(n) {
+    return String(n == null ? "00" : n).padStart(2, "0");
+  }
+
+  /** Always YYYY-MM-DDTHH:MM (no seconds) — the format iOS datetime-local accepts. */
+  function nowTaipeiInput() {
+    try {
+      const parts = {};
+      const opts = {
+        timeZone: TZ,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      };
+      for (const p of new Intl.DateTimeFormat("en-CA", opts).formatToParts(new Date())) {
+        if (p.type !== "literal") parts[p.type] = p.value;
+      }
+      let hour = pad2(parts.hour);
+      if (hour === "24") hour = "00";
+      return parts.year + "-" + pad2(parts.month) + "-" + pad2(parts.day) + "T" + hour + ":" + pad2(parts.minute);
+    } catch (e) {
+      // Taipei is UTC+8 with no DST
+      const iso = new Date(Date.now() + 8 * 3600 * 1000).toISOString();
+      return iso.slice(0, 16);
+    }
+  }
+
+  function normalizeDateTimeInput(s) {
+    const p = parseDateTime(s);
+    return p ? p.input : "";
+  }
+
+  function canUseStorage(storage) {
+    const store = storage || (typeof localStorage !== "undefined" ? localStorage : null);
+    if (!store) return false;
+    try {
+      const k = "__tj_probe__";
+      store.setItem(k, "1");
+      const ok = store.getItem(k) === "1";
+      store.removeItem(k);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function formatDateTime(s) {
+    const p = parseDateTime(s);
+    if (!p) return s || "—";
+    const wk = ["日", "一", "二", "三", "四", "五", "六"][
+      new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay()
+    ];
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${p.y}/${pad(p.mo)}/${pad(p.d)} ${pad(p.h)}:${pad(p.mi)}（${wk}）`;
+  }
+
+  function inDateRange(s, from, to) {
+    const p = parseDateTime(s);
+    if (!p) return false;
+    if (from) {
+      const f = parseDateTime(from.length === 10 ? from + "T00:00" : from);
+      if (f && p.ts < f.ts) return false;
+    }
+    if (to) {
+      const t = parseDateTime(to.length === 10 ? to + "T23:59" : to);
+      if (t && p.ts > t.ts) return false;
+    }
+    return true;
+  }
+
+  function filterTrades(trades, filters) {
+    const f = filters || {};
+    return (trades || []).filter((t) => {
+      if (f.direction && f.direction !== "all" && t.direction !== f.direction)
+        return false;
+      if (f.contract && f.contract !== "all" && t.contract !== f.contract)
+        return false;
+      if (f.stopType && f.stopType !== "all" && t.stopType !== f.stopType)
+        return false;
+      if ((f.from || f.to) && !inDateRange(t.datetime, f.from, f.to)) return false;
+      return true;
+    });
+  }
+
+  function sortTrades(trades, dir) {
+    const sign = dir === "asc" ? 1 : -1;
+    return trades.slice().sort((a, b) => {
+      const pa = parseDateTime(a.datetime);
+      const pb = parseDateTime(b.datetime);
+      const ta = pa ? pa.ts : 0;
+      const tb = pb ? pb.ts : 0;
+      if (ta !== tb) return (ta - tb) * sign;
+      return String(a.id).localeCompare(String(b.id)) * sign;
+    });
+  }
+
+  function emptyStats() {
+    return {
+      total: 0,
+      open: 0,
+      wins: 0,
+      losses: 0,
+      bes: 0,
+      winRate: null,
+      avgR: null,
+      profitFactor: null,
+      net: 0,
+      avgWin: null,
+      avgLoss: null,
+      maxDrawdown: 0,
+      longestLosingStreak: 0,
+      expectancy: null,
+      expectancyR: null,
+      grossProfit: 0,
+      grossLoss: 0,
+      equity: [],
+    };
+  }
+
+  function groupStats(computedList) {
+    const s = emptyStats();
+    const closed = computedList.filter((c) => !c.isOpen && c.net != null);
+    s.total = closed.length;
+    s.open = computedList.length - closed.length;
+    const rVals = [];
+    let peak = 0;
+    let equity = 0;
+    let maxDd = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    const curve = [{ i: 0, equity: 0, net: 0, datetime: null }];
+
+    closed.forEach((c, i) => {
+      if (c.isWin) {
+        s.wins++;
+        s.grossProfit += c.net;
+        streak = 0;
+      } else if (c.isLoss) {
+        s.losses++;
+        s.grossLoss += c.net;
+        streak++;
+        if (streak > maxStreak) maxStreak = streak;
+      } else {
+        s.bes++;
+        streak = 0;
+      }
+      if (c.r != null) rVals.push(c.r);
+      equity = round(equity + c.net, 6);
+      if (equity > peak) peak = equity;
+      const dd = peak - equity;
+      if (dd > maxDd) maxDd = dd;
+      curve.push({
+        i: i + 1,
+        equity,
+        net: c.net,
+        datetime: c._datetime,
+        id: c._id,
+      });
+    });
+
+    s.net = round(equity, 6);
+    s.maxDrawdown = round(maxDd, 6);
+    s.longestLosingStreak = maxStreak;
+    s.equity = curve;
+    if (s.total > 0) {
+      s.expectancy = round(s.net / s.total, 4);
+      s.winRate = (s.wins + s.losses + s.bes) > 0 ? s.wins / s.total : null;
+    }
+    if (rVals.length) {
+      s.avgR = round(rVals.reduce((a, b) => a + b, 0) / rVals.length, 4);
+      s.expectancyR = s.avgR;
+    }
+    if (s.wins) s.avgWin = round(s.grossProfit / s.wins, 4);
+    if (s.losses) s.avgLoss = round(s.grossLoss / s.losses, 4);
+    if (s.grossLoss < 0) {
+      s.profitFactor = round(s.grossProfit / Math.abs(s.grossLoss), 4);
+    } else if (s.grossProfit > 0 && s.losses === 0) {
+      s.profitFactor = Infinity;
+    } else {
+      s.profitFactor = null;
+    }
+    return s;
+  }
+
+  function computeStats(trades, filters) {
+    const filtered = sortTrades(filterTrades(trades, filters), "asc");
+    const enriched = filtered.map((t) => {
+      const c = computeTrade(t);
+      c._datetime = t.datetime;
+      c._id = t.id;
+      c._direction = t.direction;
+      c._stopType = t.stopType;
+      c.trade = t;
+      return c;
+    });
+    const overall = groupStats(enriched);
+
+    function subset(pred) {
+      return groupStats(enriched.filter(pred));
+    }
+
+    const byContract = {};
+    const names = [];
+    enriched.forEach((c) => {
+      const name = c.trade && c.trade.contract ? c.trade.contract : "MNQ";
+      if (!names.includes(name)) names.push(name);
+    });
+    names.forEach((name) => {
+      byContract[name] = subset((c) => (c.trade && c.trade.contract ? c.trade.contract : "MNQ") === name);
+    });
+
+    return {
+      overall,
+      long: subset((c) => c.direction === "long"),
+      short: subset((c) => c.direction === "short"),
+      stop1h: subset((c) => c.trade.stopType === "1H"),
+      stop5m: subset((c) => c.trade.stopType === "5M"),
+      confluenceYes: subset((c) => c.allConfluence),
+      confluenceNo: subset((c) => !c.allConfluence),
+      byContract,
+      filteredCount: filtered.length,
+    };
+  }
+
+  function suggestSize({ accountSize, riskPercent, entry, stop, pointValue, contract, sizeStep }) {
+    const acc = num(accountSize);
+    const rp = num(riskPercent);
+    const en = num(entry);
+    const st = num(stop);
+    const pv = num(pointValue);
+    const warnings = [];
+    if (acc == null || acc <= 0) return { ok: false, error: "請輸入有效的帳戶權益" };
+    if (rp == null || rp <= 0) return { ok: false, error: "請輸入有效的單筆風險百分比" };
+    if (en == null || st == null) return { ok: false, error: "請輸入進場價與停損價" };
+    if (pv == null || pv <= 0) return { ok: false, error: "請輸入每點價值" };
+    const stopDist = round(Math.abs(en - st), 6);
+    if (stopDist === 0) return { ok: false, error: "進場價與停損價不可相同" };
+    const riskAmount = round(acc * (rp / 100), 6);
+    const riskPer = round(stopDist * pv, 6);
+    const raw = riskAmount / riskPer;
+    const step = num(sizeStep) != null && sizeStep > 0 ? num(sizeStep) : sizeStepOf(contract);
+    const contracts = floorToStep(raw, step);
+    const actualRisk = contracts > 0 ? round(contracts * riskPer, 6) : 0;
+    const actualPct = acc > 0 ? round((actualRisk / acc) * 100, 4) : 0;
+    return {
+      ok: true,
+      stopDist,
+      riskAmount,
+      riskPerContract: riskPer,
+      riskPerUnit: riskPer,
+      raw,
+      contracts,
+      size: contracts,
+      sizeStep: step,
+      sizeUnit: sizeUnit(contract),
+      actualRisk,
+      actualPct,
+      warnings,
+    };
+  }
+
+  function checkPlan({ plannedRR, minRR, stopDist, maxStopPoints, targetPresent }) {
+    const warnings = [];
+    const min = num(minRR) != null ? num(minRR) : 1.5;
+    const maxS = num(maxStopPoints);
+    if (targetPresent && plannedRR != null && plannedRR < min) {
+      warnings.push({
+        type: "rr",
+        message: `計畫盈虧比 ${plannedRR.toFixed(2)} 低於 ${min}，這筆單的報酬可能不夠補風險。`,
+      });
+    }
+    if (maxS != null && stopDist != null && stopDist > maxS) {
+      warnings.push({
+        type: "stop",
+        message: `停損距離 ${round(stopDist, 2)} 點，超過你設定的上限 ${maxS} 點。`,
+      });
+    }
+    return warnings;
+  }
+
+  function defaultSettings() {
+    return Object.assign({}, DEFAULT_SETTINGS);
+  }
+
+  function normalizeTrade(raw, settings) {
+    const t = raw && typeof raw === "object" ? raw : {};
+    const c = t.confluence || {};
+    const contract = normalizeContractCode(t.contract);
+    const preset = PRESETS[contract];
+    const pv = num(t.pointValue);
+    const tk = num(t.tick);
+    const comm = num(t.commission);
+    return {
+      id: t.id || uid(),
+      datetime: t.datetime || "",
+      contract: contract,
+      pointValue: pv != null ? pv : defaultPointValueFor(contract, settings),
+      tick: tk != null ? tk : (preset ? preset.tick : 0.25),
+      direction: t.direction === "short" ? "short" : "long",
+      size: num(t.size) != null ? num(t.size) : 1,
+      entry: num(t.entry),
+      stop: num(t.stop),
+      target: t.target === "" || t.target == null ? "" : num(t.target),
+      exit: t.exit === "" || t.exit == null ? "" : num(t.exit),
+      exitReason: EXIT_REASONS[t.exitReason] ? t.exitReason : t.exitReason || "",
+      commission: comm != null ? comm : (preset && preset.defaultCommission != null ? preset.defaultCommission : 1.24),
+      confluence: {
+        h1ema200: !!c.h1ema200,
+        m5ema200: !!c.m5ema200,
+        h1snr: !!c.h1snr,
+        m5snr: !!c.m5snr,
+        fresh: !!c.fresh,
+      },
+      stopType: t.stopType === "5M" ? "5M" : "1H",
+      notes: t.notes != null ? String(t.notes) : "",
+      screenshot: t.screenshot != null ? String(t.screenshot) : "",
+    };
+  }
+
+  function defaultState() {
+    return { version: VERSION, settings: defaultSettings(), trades: [] };
+  }
+
+  function loadState(storage) {
+    const store = storage || (typeof localStorage !== "undefined" ? localStorage : null);
+    if (!store) return defaultState();
+    try {
+      const raw = store.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      const settings = Object.assign(defaultSettings(), parsed.settings || {});
+      const trades = Array.isArray(parsed.trades)
+        ? parsed.trades.map((t) => normalizeTrade(t, settings))
+        : [];
+      return { version: VERSION, settings, trades };
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState(state, storage) {
+    const store = storage || (typeof localStorage !== "undefined" ? localStorage : null);
+    if (!store) return false;
+    try {
+      store.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          version: VERSION,
+          settings: Object.assign(defaultSettings(), state.settings || {}),
+          trades: (state.trades || []).map(normalizeTrade),
+        })
+      );
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  const CSV_HEADERS = [
+    "id",
+    "datetime",
+    "contract",
+    "pointValue",
+    "tick",
+    "direction",
+    "size",
+    "entry",
+    "stop",
+    "target",
+    "exit",
+    "exitReason",
+    "commission",
+    "stopType",
+    "h1ema200",
+    "m5ema200",
+    "h1snr",
+    "m5snr",
+    "fresh",
+    "notes",
+    "screenshot",
+    "stopDist",
+    "plannedRR",
+    "resultPts",
+    "net",
+    "r",
+  ];
+
+  const CSV_HEADERS_ZH = [
+    "編號",
+    "日期時間",
+    "合約",
+    "每點價值",
+    "最小跳動",
+    "方向",
+    "口數",
+    "進場",
+    "停損",
+    "目標",
+    "出場",
+    "出場原因",
+    "單邊手續費",
+    "停損類型",
+    "1H EMA200順勢",
+    "5M EMA200同向",
+    "1H SNR",
+    "5M SNR型態",
+    "Fresh價位",
+    "備註",
+    "截圖網址",
+    "停損距離",
+    "計畫盈虧比",
+    "結果點數",
+    "淨損益",
+    "R倍數",
+  ];
+
+  function csvEscape(v) {
+    if (v == null) return "";
+    let s = String(v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function toCSV(trades) {
+    const lines = [CSV_HEADERS_ZH.join(",")];
+    sortTrades(trades, "asc").forEach((t) => {
+      const c = computeTrade(t);
+      const row = [
+        t.id,
+        t.datetime,
+        t.contract,
+        t.pointValue,
+        t.tick,
+        t.direction === "short" ? "空" : "多",
+        t.size,
+        t.entry,
+        t.stop,
+        t.target,
+        t.exit,
+        EXIT_REASONS[t.exitReason] || t.exitReason || "",
+        t.commission,
+        t.stopType,
+        t.confluence && t.confluence.h1ema200 ? "是" : "否",
+        t.confluence && t.confluence.m5ema200 ? "是" : "否",
+        t.confluence && t.confluence.h1snr ? "是" : "否",
+        t.confluence && t.confluence.m5snr ? "是" : "否",
+        t.confluence && t.confluence.fresh ? "是" : "否",
+        t.notes || "",
+        t.screenshot || "",
+        c.stopDist,
+        c.plannedRR,
+        c.resultPts,
+        c.net,
+        c.r,
+      ];
+      lines.push(row.map(csvEscape).join(","));
+    });
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function parseCSV(text) {
+    let s = String(text || "");
+    if (s.charCodeAt(0) === 0xfeff) s = s.slice(1);
+    const rows = [];
+    let i = 0;
+    let cur = [];
+    let cell = "";
+    let q = false;
+    while (i < s.length) {
+      const ch = s[i];
+      if (q) {
+        if (ch === '"') {
+          if (s[i + 1] === '"') {
+            cell += '"';
+            i += 2;
+            continue;
+          }
+          q = false;
+          i++;
+          continue;
+        }
+        cell += ch;
+        i++;
+        continue;
+      }
+      if (ch === '"') {
+        q = true;
+        i++;
+        continue;
+      }
+      if (ch === ",") {
+        cur.push(cell);
+        cell = "";
+        i++;
+        continue;
+      }
+      if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && s[i + 1] === "\n") i++;
+        cur.push(cell);
+        if (cur.some((x) => String(x).trim() !== "")) rows.push(cur);
+        cur = [];
+        cell = "";
+        i++;
+        continue;
+      }
+      cell += ch;
+      i++;
+    }
+    cur.push(cell);
+    if (cur.some((x) => String(x).trim() !== "")) rows.push(cur);
+    return rows;
+  }
+
+  function yn(v) {
+    const s = String(v || "")
+      .trim()
+      .toLowerCase();
+    return s === "1" || s === "true" || s === "yes" || s === "y" || s === "是" || s === "有";
+  }
+
+  function parseDirection(v) {
+    const s = String(v || "").trim().toLowerCase();
+    if (["空", "空單", "short", "s", "sell", "short sell"].includes(s)) return "short";
+    return "long";
+  }
+
+  function parseExitReason(v) {
+    const s = String(v || "").trim().toLowerCase();
+    if (["止盈", "target", "tp"].includes(s)) return "target";
+    if (["止損", "stop", "sl"].includes(s)) return "stop";
+    if (["手動", "manual"].includes(s)) return "manual";
+    if (["保本", "be", "breakeven", "break even"].includes(s)) return "be";
+    return s || "";
+  }
+
+  function parseStopType(v) {
+    const s = String(v || "").trim().toUpperCase();
+    if (s === "5M" || s === "5M 型態" || s.indexOf("5M") === 0) return "5M";
+    return "1H";
+  }
+
+  function headerKey(h) {
+    const map = {};
+    CSV_HEADERS.forEach((k, i) => {
+      map[k.toLowerCase()] = k;
+      map[CSV_HEADERS_ZH[i]] = k;
+    });
+    map["方向"] = "direction";
+    map["日期時間"] = "datetime";
+    const key = map[h] || map[String(h).trim()] || map[String(h).trim().toLowerCase()];
+    return key || null;
+  }
+
+  function tradesFromCSV(text) {
+    const rows = parseCSV(text);
+    if (!rows.length) return [];
+    const headers = rows[0].map((h) => headerKey(h) || String(h).trim());
+    const out = [];
+    for (let r = 1; r < rows.length; r++) {
+      const obj = {};
+      headers.forEach((h, i) => {
+        obj[h] = rows[r][i];
+      });
+      const conf = {
+        h1ema200: yn(obj.h1ema200),
+        m5ema200: yn(obj.m5ema200),
+        h1snr: yn(obj.h1snr),
+        m5snr: yn(obj.m5snr),
+        fresh: yn(obj.fresh),
+      };
+      out.push(
+        normalizeTrade({
+          id: obj.id || uid(),
+          datetime: obj.datetime,
+          contract: obj.contract || "MNQ",
+          pointValue: obj.pointValue,
+          tick: obj.tick,
+          direction: parseDirection(obj.direction),
+          size: obj.size,
+          entry: obj.entry,
+          stop: obj.stop,
+          target: obj.target,
+          exit: obj.exit,
+          exitReason: parseExitReason(obj.exitReason),
+          commission: obj.commission,
+          stopType: parseStopType(obj.stopType),
+          confluence: conf,
+          notes: obj.notes || "",
+          screenshot: obj.screenshot || "",
+        })
+      );
+    }
+    return out;
+  }
+
+  function toJSONBackup(state) {
+    return JSON.stringify(
+      {
+        version: VERSION,
+        exportedAt: new Date().toISOString(),
+        settings: Object.assign(defaultSettings(), state.settings || {}),
+        trades: (state.trades || []).map(normalizeTrade),
+      },
+      null,
+      2
+    );
+  }
+
+  function fromJSONBackup(text) {
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object") throw new Error("格式不正確");
+    const settings = Object.assign(defaultSettings(), parsed.settings || {});
+    const trades = Array.isArray(parsed.trades)
+      ? parsed.trades.map((t) => normalizeTrade(t, settings))
+      : [];
+    return { version: VERSION, settings, trades };
+  }
+
+  function sampleTrades() {
+    const cAll = {
+      h1ema200: true,
+      m5ema200: true,
+      h1snr: true,
+      m5snr: true,
+      fresh: true,
+    };
+    const cMiss = {
+      h1ema200: true,
+      m5ema200: false,
+      h1snr: true,
+      m5snr: true,
+      fresh: true,
+    };
+    const base = {
+      contract: "MNQ",
+      pointValue: 2,
+      tick: 0.25,
+      size: 1,
+      commission: 1.24,
+      screenshot: "",
+    };
+    return [
+      normalizeTrade(
+        Object.assign({}, base, {
+          id: "sample-01",
+          datetime: "2026-09-22T21:40",
+          direction: "short",
+          entry: 24850,
+          stop: 24920,
+          target: 24680,
+          exit: 24680,
+          exitReason: "target",
+          stopType: "1H",
+          confluence: cAll,
+          notes: "1H EMA200 下方，SNR 共振後止盈。",
+        })
+      ),
+      normalizeTrade(
+        Object.assign({}, base, {
+          id: "sample-02",
+          datetime: "2026-09-28T10:15",
+          direction: "long",
+          entry: 24720,
+          stop: 24640,
+          target: 24880,
+          exit: 24640,
+          exitReason: "stop",
+          stopType: "1H",
+          confluence: cMiss,
+          notes: "5M EMA200 未同向，逆短線被掃。",
+        })
+      ),
+      normalizeTrade(
+        Object.assign({}, base, {
+          id: "sample-03",
+          datetime: "2026-10-08T22:05",
+          direction: "short",
+          entry: 25210,
+          stop: 25290,
+          target: 25040,
+          exit: 25040,
+          exitReason: "target",
+          stopType: "1H",
+          confluence: cAll,
+          notes: "",
+        })
+      ),
+      normalizeTrade(
+        Object.assign({}, base, {
+          id: "sample-04",
+          datetime: "2026-10-14T22:55",
+          direction: "long",
+          entry: 30488.5,
+          stop: 30369.75,
+          target: 30700,
+          exit: 30369.75,
+          exitReason: "stop",
+          stopType: "1H",
+          confluence: cAll,
+          notes: "1H 影線停損，停損距離較寬。",
+        })
+      ),
+      normalizeTrade(
+        Object.assign({}, base, {
+          id: "sample-05",
+          datetime: "2026-10-26T09:20",
+          direction: "long",
+          entry: 29143.75,
+          stop: 28984.25,
+          target: 29542.25,
+          exit: 29542.25,
+          exitReason: "target",
+          stopType: "1H",
+          confluence: cAll,
+          notes: "趨勢日，1H 目標打到。",
+        })
+      ),
+      normalizeTrade(
+        Object.assign({}, base, {
+          id: "sample-06",
+          datetime: "2026-10-26T23:05",
+          direction: "short",
+          entry: 29522,
+          stop: 29591.75,
+          target: 29300,
+          exit: 29591.75,
+          exitReason: "stop",
+          stopType: "1H",
+          confluence: cAll,
+          notes: "",
+        })
+      ),
+      normalizeTrade(
+        Object.assign({}, base, {
+          id: "sample-07",
+          datetime: "2026-10-30T06:35",
+          direction: "long",
+          entry: 29098.5,
+          stop: 29070,
+          target: 29160,
+          exit: 29070,
+          exitReason: "stop",
+          stopType: "5M",
+          confluence: cMiss,
+          notes: "5M 停損被掃，可對照 1H 停損的寬度。",
+        })
+      ),
+      normalizeTrade(
+        Object.assign({}, base, {
+          id: "sample-08",
+          datetime: "2026-11-06T09:50",
+          direction: "long",
+          entry: 27220,
+          stop: 27140,
+          target: 27380,
+          exit: 27340,
+          exitReason: "manual",
+          stopType: "1H",
+          confluence: cAll,
+          notes: "接近目標手動出場。",
+        })
+      ),
+      normalizeTrade(
+        Object.assign({}, base, {
+          id: "sample-09",
+          datetime: "2026-11-12T14:20",
+          direction: "short",
+          entry: 27840,
+          stop: 27910,
+          target: 27680,
+          exit: 27680,
+          exitReason: "target",
+          stopType: "1H",
+          confluence: cAll,
+          size: 2,
+          notes: "兩口小倉，共振齊全。",
+        })
+      ),
+      normalizeTrade(
+        Object.assign({}, base, {
+          id: "sample-10",
+          datetime: "2026-11-19T07:45",
+          direction: "short",
+          entry: 27445.25,
+          stop: 27488.5,
+          target: 27200,
+          exit: 27488.5,
+          exitReason: "stop",
+          stopType: "1H",
+          confluence: cAll,
+          notes: "",
+        })
+      ),
+      normalizeTrade(
+        Object.assign({}, base, {
+          id: "sample-11",
+          datetime: "2026-11-20T04:15",
+          direction: "long",
+          entry: 26677.75,
+          stop: 26365.25,
+          target: 27000,
+          exit: 26365.25,
+          exitReason: "stop",
+          stopType: "1H",
+          confluence: cMiss,
+          notes: "停損距離超過 300 點，示範寬停損風險。",
+        })
+      ),
+      normalizeTrade(
+        Object.assign({}, base, {
+          id: "sample-12",
+          datetime: "2026-11-25T11:05",
+          direction: "long",
+          entry: 25969.75,
+          stop: 25821.5,
+          target: 26150,
+          exit: 25821.5,
+          exitReason: "stop",
+          stopType: "1H",
+          confluence: cAll,
+          notes: "5M 型態貼著 1H 關鍵價位進場，後續停損。",
+        })
+      ),
+    ];
+  }
+
+  return {
+    STORAGE_KEY,
+    TZ,
+    VERSION,
+    PRESETS,
+    EXIT_REASONS,
+    CONFLUENCE_KEYS,
+    DEFAULT_SETTINGS,
+    normalizeContractCode,
+    presetOf,
+    sizeUnit,
+    sizeStepOf,
+    instrumentLabel,
+    defaultPointValueFor,
+    num,
+    round,
+    uid,
+    allConfluence,
+    computeTrade,
+    parseDateTime,
+    nowTaipeiInput,
+    normalizeDateTimeInput,
+    canUseStorage,
+    formatDateTime,
+    inDateRange,
+    filterTrades,
+    sortTrades,
+    computeStats,
+    suggestSize,
+    checkPlan,
+    defaultSettings,
+    normalizeTrade,
+    defaultState,
+    loadState,
+    saveState,
+    toCSV,
+    tradesFromCSV,
+    toJSONBackup,
+    fromJSONBackup,
+    sampleTrades,
+  };
+});
+
+</script>
+<script>
+(function () {
+  "use strict";
+  const TJ = window.TradeJournal;
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  let state = TJ.defaultState();
+  let filters = { from: "", to: "", direction: "all", contract: "all", stopType: "all" };
+  let undo = null;
+  let editingId = null;
+
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+    );
+  }
+
+  function fmtMoney(n, signed) {
+    if (n == null || !Number.isFinite(n)) return "—";
+    const sign = n > 0 && signed !== false ? "+" : n < 0 ? "−" : "";
+    return (
+      sign +
+      "$" +
+      Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    );
+  }
+  function fmtPts(n) {
+    if (n == null || !Number.isFinite(n)) return "—";
+    const sign = n > 0 ? "+" : n < 0 ? "−" : "";
+    return sign + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " 點";
+  }
+  function fmtNum(n, d) {
+    if (n == null || !Number.isFinite(n)) return "—";
+    if (n === Infinity) return "∞";
+    const sign = n > 0 ? "+" : n < 0 ? "−" : "";
+    return sign + Math.abs(n).toFixed(d == null ? 2 : d);
+  }
+  function fmtR(n) {
+    if (n == null || !Number.isFinite(n)) return "—";
+    return fmtNum(n, 2) + "R";
+  }
+  function fmtPct(n) {
+    if (n == null || !Number.isFinite(n)) return "—";
+    return (n * 100).toFixed(1) + "%";
+  }
+  function clsPnL(n) {
+    if (n == null || !Number.isFinite(n) || n === 0) return "neu";
+    return n > 0 ? "pos" : "neg";
+  }
+  function todayTaipeiParts() {
+    const now = TJ.nowTaipeiInput(); // YYYY-MM-DDTHH:MM
+    return now.slice(0, 10);
+  }
+  function fileStamp() {
+    return todayTaipeiParts().replace(/-/g, "");
+  }
+
+  function toast(msg, actionLabel, action) {
+    const box = $("#toasts");
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+    if (actionLabel && action) {
+      const b = document.createElement("button");
+      b.className = "btn btn-sm btn-ghost";
+      b.textContent = actionLabel;
+      b.addEventListener("click", () => {
+        action();
+        el.remove();
+      });
+      el.appendChild(b);
+    }
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 5000);
+  }
+
+  function persist() {
+    if (!TJ.canUseStorage()) {
+      showStorageWarn();
+      toast("無法寫入本機儲存。請關掉私密瀏覽，或先匯出備份。");
+      return;
+    }
+    const ok = TJ.saveState(state);
+    if (!ok) toast("無法寫入本機儲存，可能空間不足。請先匯出備份。");
+  }
+
+  function showStorageWarn(show) {
+    const el = document.getElementById("storageWarn");
+    if (!el) return;
+    const off = show === false ? false : !TJ.canUseStorage();
+    el.classList.toggle("hidden", !off);
+  }
+
+  function val(id) {
+    const el = document.getElementById(id);
+    return el ? el.value : "";
+  }
+  function setVal(id, v) {
+    const el = document.getElementById(id);
+    if (el) el.value = v == null ? "" : v;
+  }
+  function checked(id) {
+    const el = document.getElementById(id);
+    return el ? !!el.checked : false;
+  }
+  function setChecked(id, v) {
+    const el = document.getElementById(id);
+    if (el) el.checked = !!v;
+    if (el && el.closest(".chk")) el.closest(".chk").classList.toggle("on", !!v);
+  }
+
+  function syncChkStyles(root) {
+    $$(".chk", root || document).forEach((lab) => {
+      const inp = lab.querySelector("input");
+      lab.classList.toggle("on", !!(inp && inp.checked));
+    });
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    el.classList.add("open");
+    const focus = el.querySelector("input, select, textarea, button");
+    if (focus) setTimeout(() => focus.focus(), 30);
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  const TAB_ORDER = ["new", "list", "stats", "settings"];
+  const TAB_TITLES = { new: "新增交易", list: "交易紀錄", stats: "績效統計", settings: "設定與資料" };
+
+  function currentTab() {
+    return document.body.getAttribute("data-tab") || "new";
+  }
+
+  function syncTabBar(name) {
+    $$(".tab-bar [data-tab]").forEach((btn) => {
+      const on = btn.getAttribute("data-tab") === name;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    const sub = $("#headerSub");
+    if (sub) sub.textContent = TAB_TITLES[name] || "";
+    document.body.setAttribute("data-tab", name);
+    const panel = document.getElementById("panel-" + name);
+    if (panel) panel.scrollTop = 0;
+    if (name === "stats") {
+      requestAnimationFrame(() => {
+        const stats = TJ.computeStats(state.trades, filters);
+        const canvas = $("#equityChart");
+        if (canvas) drawEquity(canvas, stats.overall.equity);
+      });
+    }
+  }
+
+  function goTab(name, smooth) {
+    const idx = TAB_ORDER.indexOf(name);
+    if (idx < 0) return;
+    const scroller = $("#tabsScroller");
+    if (!scroller) return;
+    const w = scroller.clientWidth || window.innerWidth;
+    scroller.scrollTo({ left: idx * w, behavior: smooth === false ? "auto" : "smooth" });
+    syncTabBar(name);
+  }
+
+  function onScrollerScroll() {
+    const scroller = $("#tabsScroller");
+    if (!scroller) return;
+    const w = scroller.clientWidth || 1;
+    const idx = Math.round(scroller.scrollLeft / w);
+    const name = TAB_ORDER[Math.max(0, Math.min(TAB_ORDER.length - 1, idx))];
+    if (currentTab() !== name) syncTabBar(name);
+  }
+
+  function snapActiveTab() {
+    goTab(currentTab(), false);
+  }
+
+  function instrumentShort(contract) {
+    const code = TJ.normalizeContractCode(contract);
+    if (code === "US100") return "US100 CFD";
+    return contract || "MNQ";
+  }
+
+  function fmtSizeNum(n) {
+    if (n == null || !Number.isFinite(Number(n))) return "—";
+    const x = Number(n);
+    if (Math.abs(x - Math.round(x)) < 1e-8) return String(Math.round(x));
+    return String(TJ.round(x, 4));
+  }
+
+  function sizeLabel(contract, n) {
+    return "×" + fmtSizeNum(n) + " " + TJ.sizeUnit(contract);
+  }
+
+  function syncPointInputs(from) {
+    const a = $("#fPoint");
+    const b = $("#fPointAdvanced");
+    if (!a || !b) return;
+    if (from === "adv") a.value = b.value;
+    else b.value = a.value;
+  }
+
+  function applyInstrument(name, resetDefaults) {
+    const presetKey = name === "custom" ? "custom" : TJ.normalizeContractCode(name);
+    const code = presetKey === "custom" ? (val("fContract") || "CUSTOM") : presetKey;
+    if (presetKey !== "custom") setVal("fContract", code);
+    const preset = TJ.PRESETS[code];
+    const us100 = code === "US100";
+    const showPoint = us100 || presetKey === "custom";
+    const usWrap = $("#us100PointWrap");
+    const customWrap = $("#customCodeWrap");
+    if (usWrap) usWrap.classList.toggle("hidden", !showPoint);
+    if (customWrap) customWrap.classList.toggle("hidden", presetKey !== "custom");
+    const sizeLabelEl = $("#fSizeLabel");
+    if (sizeLabelEl) sizeLabelEl.textContent = TJ.sizeUnit(code) === "手" ? "手數" : "口數";
+    const sizeInput = $("#fSize");
+    const step = TJ.sizeStepOf(code);
+    if (sizeInput) {
+      sizeInput.step = String(step);
+      sizeInput.min = String(Math.min(step, 0.01));
+    }
+    if (resetDefaults !== false) {
+      if (us100) {
+        setVal("fPoint", state.settings.us100PointValue || 1);
+        setVal("fTick", state.settings.us100Tick || 0.1);
+        if (!editingId) setVal("fCommission", 0);
+      } else if (preset) {
+        setVal("fPoint", preset.pointValue);
+        setVal("fTick", preset.tick);
+        if (!editingId) setVal("fCommission", state.settings.defaultCommission != null ? state.settings.defaultCommission : preset.defaultCommission);
+      }
+    }
+    syncPointInputs("main");
+    const tick = val("fTick") || (preset && preset.tick) || 0.25;
+    ["fEntry", "fStop", "fTarget", "fExit"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.step = tick;
+    });
+  }
+
+  function applyPreset(name, pointId, tickId, contractId) {
+    const p = TJ.PRESETS[name];
+    if (p) {
+      if (contractId) setVal(contractId, name);
+      if (name === "US100") setVal(pointId, state.settings.us100PointValue || p.pointValue);
+      else setVal(pointId, p.pointValue);
+      if (tickId) setVal(tickId, name === "US100" ? (state.settings.us100Tick || p.tick) : p.tick);
+    }
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    const stats = TJ.computeStats(state.trades, filters);
+    const o = stats.overall;
+    const setKpi = (id, text, cls) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove("pos", "neg", "neu");
+      if (cls) el.classList.add(cls);
+    };
+    setKpi("kpiTotal", String(o.total) + (o.open ? `（未平 ${o.open}）` : ""));
+    setKpi("kpiWinRate", fmtPct(o.winRate));
+    setKpi("kpiAvgR", fmtR(o.avgR), clsPnL(o.avgR));
+    setKpi("kpiPF", o.profitFactor == null ? "—" : o.profitFactor === Infinity ? "∞" : o.profitFactor.toFixed(2));
+    setKpi("kpiNet", fmtMoney(o.net, true), clsPnL(o.net));
+    setKpi("kpiAvgWL", `${fmtMoney(o.avgWin, true)} / ${fmtMoney(o.avgLoss, true)}`);
+    setKpi("kpiDD", o.maxDrawdown ? "−$" + o.maxDrawdown.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "$0.00", o.maxDrawdown ? "neg" : "neu");
+    setKpi("kpiStreak", o.longestLosingStreak ? String(o.longestLosingStreak) + " 筆" : "0 筆");
+    setKpi("kpiExp", `${fmtMoney(o.expectancy, true)}（${fmtR(o.expectancyR)}）`, clsPnL(o.expectancy));
+    $("#kpiWinHint").textContent = o.total ? `勝 ${o.wins}／負 ${o.losses}` + (o.bes ? `／平 ${o.bes}` : "") : "尚無已平倉交易";
+
+    renderBreakdown(stats);
+    drawEquity($("#equityChart"), o.equity, state.trades);
+    $("#chartEmpty").style.display = o.total ? "none" : "flex";
+
+    const visible = TJ.sortTrades(TJ.filterTrades(state.trades, filters), "desc");
+    $("#tradeCount").textContent = `${visible.length} 筆`;
+    renderTable(visible);
+    renderCards(visible);
+    renderContractFilter();
+    renderStatsChips();
+    const empty = $("#listEmpty");
+    if (empty) empty.style.display = visible.length ? "none" : "flex";
+    updateCalc();
+    updateFormMetrics();
+  }
+
+  function renderBreakdown(stats) {
+    const rows = [];
+    const by = stats.byContract || {};
+    Object.keys(by).forEach((name) => {
+      rows.push([instrumentShort(name), by[name]]);
+    });
+    rows.push(
+      ["多單", stats.long],
+      ["空單", stats.short],
+      ["1H 停損", stats.stop1h],
+      ["5M 停損", stats.stop5m],
+      ["共振齊全", stats.confluenceYes],
+      ["條件未齊", stats.confluenceNo]
+    );
+    const body = rows
+      .map(([name, s]) => {
+        return `<tr>
+          <td>${name}</td>
+          <td class="mono">${s.total}</td>
+          <td class="mono">${fmtPct(s.winRate)}</td>
+          <td class="mono ${clsPnL(s.avgR)}">${fmtR(s.avgR)}</td>
+          <td class="mono ${clsPnL(s.net)}">${fmtMoney(s.net, true)}</td>
+        </tr>`;
+      })
+      .join("");
+    $("#breakBody").innerHTML = body;
+  }
+
+  function confluenceDots(t) {
+    return TJ.CONFLUENCE_KEYS.map(([k, label]) => {
+      const on = t.confluence && t.confluence[k];
+      return `<i class="dot ${on ? "on" : ""}" title="${escapeHtml(label)}"></i>`;
+    }).join("");
+  }
+
+  function reasonPill(reason, isOpen) {
+    if (isOpen) return `<span class="reason-pill type-pill">未平倉</span>`;
+    const key = reason || "";
+    const label = TJ.EXIT_REASONS[key] || key || "—";
+    const cls = { target: "reason-target", stop: "reason-stop", manual: "reason-manual", be: "reason-be" }[key] || "type-pill";
+    return `<span class="reason-pill ${cls}">${escapeHtml(label)}</span>`;
+  }
+
+  function renderTable(trades) {
+    const tb = $("#tradeTableBody");
+    if (!trades.length) {
+      tb.innerHTML = `<tr><td colspan="12" style="text-align:center;color:var(--mute);padding:28px;">這個篩選條件下沒有交易。點「新增交易」開始記錄，或載入範例資料看看畫面。</td></tr>`;
+      return;
+    }
+    tb.innerHTML = trades
+      .map((t) => {
+        const c = TJ.computeTrade(t);
+        const dirCls = t.direction === "short" ? "dir-short" : "dir-long";
+        const dirLabel = t.direction === "short" ? "空" : "多";
+        return `<tr data-id="${escapeHtml(t.id)}">
+          <td>${escapeHtml(TJ.formatDateTime(t.datetime))}</td>
+          <td><span class="dir-pill ${dirCls}">${dirLabel}</span> ${escapeHtml(instrumentShort(t.contract))} ${sizeLabel(t.contract, t.size)}</td>
+          <td class="mono">${c.entry ?? "—"}</td>
+          <td class="mono">${c.stop ?? "—"}</td>
+          <td class="mono">${c.target ?? "—"}</td>
+          <td class="mono">${c.isOpen ? "—" : c.exit}</td>
+          <td>${reasonPill(t.exitReason, c.isOpen)}</td>
+          <td class="mono ${clsPnL(c.resultPts)}">${c.isOpen ? "—" : fmtPts(c.resultPts)}</td>
+          <td class="mono ${clsPnL(c.net)}">${c.isOpen ? "—" : fmtMoney(c.net, true)}</td>
+          <td class="mono ${clsPnL(c.r)}">${c.isOpen ? "—" : fmtR(c.r)}</td>
+          <td><span class="type-pill">${escapeHtml(t.stopType || "1H")}</span> <span class="dots" title="共振條件">${confluenceDots(t)}</span></td>
+          <td>
+            <button class="btn btn-sm btn-ghost" data-act="edit">編輯</button>
+            <button class="btn btn-sm btn-danger" data-act="del">刪除</button>
+          </td>
+        </tr>`;
+      })
+      .join("");
+  }
+
+  function renderCards(trades) {
+    const box = $("#tradeCards");
+    if (!trades.length) {
+      box.innerHTML = `<div class="empty" style="position:relative;padding:28px;">這個篩選條件下沒有交易。</div>`;
+      return;
+    }
+    box.innerHTML = trades
+      .map((t) => {
+        const c = TJ.computeTrade(t);
+        const dirCls = t.direction === "short" ? "dir-short" : "dir-long";
+        const dirLabel = t.direction === "short" ? "空" : "多";
+        return `<article class="trade-card ${t.direction}" data-id="${escapeHtml(t.id)}">
+          <div class="tc-top">
+            <div><span class="dir-pill ${dirCls}">${dirLabel}</span> ${escapeHtml(instrumentShort(t.contract))} ${sizeLabel(t.contract, t.size)} ${reasonPill(t.exitReason, c.isOpen)}</div>
+            <span class="type-pill">${escapeHtml(t.stopType || "1H")}</span>
+          </div>
+          <div class="tc-meta">${escapeHtml(TJ.formatDateTime(t.datetime))}</div>
+          <div class="tc-grid">
+            <div><div class="k">進場</div><div class="v">${c.entry ?? "—"}</div></div>
+            <div><div class="k">停損</div><div class="v">${c.stop ?? "—"}</div></div>
+            <div><div class="k">目標／出場</div><div class="v">${c.target ?? "—"}／${c.isOpen ? "未平" : c.exit}</div></div>
+          </div>
+          <div class="tc-pnl">
+            <span class="${clsPnL(c.resultPts)}">${c.isOpen ? "未平倉" : fmtPts(c.resultPts)}</span>
+            <span class="${clsPnL(c.net)}">${c.isOpen ? "" : fmtMoney(c.net, true)}</span>
+            <span class="${clsPnL(c.r)}">${c.isOpen ? "" : fmtR(c.r)}</span>
+          </div>
+          <div class="dots" style="margin-top:8px">${confluenceDots(t)}</div>
+          ${t.notes ? `<div class="tc-meta">${escapeHtml(t.notes)}</div>` : ""}
+          <div class="tc-actions">
+            <button class="btn btn-sm btn-ghost" data-act="edit">編輯</button>
+            <button class="btn btn-sm btn-danger" data-act="del">刪除</button>
+          </div>
+        </article>`;
+      })
+      .join("");
+  }
+
+  function renderContractFilter() {
+    const sel = $("#filterContract");
+    const cur = filters.contract;
+    const names = Array.from(new Set(["MNQ", "US100"].concat(state.trades.map((t) => t.contract).filter(Boolean))));
+    sel.innerHTML =
+      `<option value="all">全部標的</option>` +
+      names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(instrumentShort(n))}</option>`).join("");
+    sel.value = names.includes(cur) || cur === "all" ? cur : "all";
+    filters.contract = sel.value;
+  }
+
+  /* ---------- equity curve ---------- */
+  let lastEquity = [];
+  function drawEquity(canvas, points) {
+    lastEquity = points || [];
+    const tip = $("#chartTip");
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const cssW = canvas.clientWidth || 600;
+    const cssH = canvas.clientHeight || 260;
+    canvas.style.width = cssW + "px";
+    canvas.style.height = cssH + "px";
+    const bw = Math.max(1, Math.round(cssW * dpr));
+    const bh = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width !== bw) canvas.width = bw;
+    if (canvas.height !== bh) canvas.height = bh;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+    const pad = { l: 68, r: 16, t: 18, b: 28 };
+    const w = cssW - pad.l - pad.r;
+    const h = cssH - pad.t - pad.b;
+    const pts = lastEquity;
+    if (!pts.length) return;
+
+    const ys = pts.map((p) => p.equity);
+    let min = Math.min(0, ...ys);
+    let max = Math.max(0, ...ys);
+    if (min === max) {
+      min -= 10;
+      max += 10;
+    }
+    const padY = (max - min) * 0.08 || 10;
+    min -= padY;
+    max += padY;
+    // Nice axis ticks
+    (function nice() {
+      const span = max - min;
+      const raw = span / 4;
+      const pow = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+      const n = raw / pow;
+      const step = n >= 7.5 ? 10 * pow : n >= 3 ? 5 * pow : n >= 1.5 ? 2 * pow : pow;
+      min = Math.floor(min / step) * step;
+      max = Math.ceil(max / step) * step;
+      if (min === max) max = min + step;
+      nice._step = step;
+    })();
+    const step = (max - min) / Math.max(1, Math.round((max - min) / ((max - min) / 4)));
+    const tickVals = [];
+    const rawStep = (function () {
+      const span = max - min;
+      const raw = span / 4;
+      const pow = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+      const n = raw / pow;
+      return n >= 7.5 ? 10 * pow : n >= 3 ? 5 * pow : n >= 1.5 ? 2 * pow : pow;
+    })();
+    for (let v = min; v <= max + rawStep * 0.25; v = Math.round((v + rawStep) * 1e8) / 1e8) tickVals.push(v);
+
+    const xOf = (i) => pad.l + (pts.length === 1 ? w / 2 : (i / (pts.length - 1)) * w);
+    const yOf = (v) => pad.t + ((max - v) / (max - min)) * h;
+
+    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.lineWidth = 1;
+    ctx.font = "11px " + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = "rgba(151,161,178,0.9)";
+    tickVals.forEach((v) => {
+      const y = yOf(v);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y);
+      ctx.lineTo(pad.l + w, y);
+      ctx.stroke();
+      const label = (v < 0 ? "−" : "") + "$" + Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 0 });
+      ctx.fillText(label, 8, y + 4);
+    });
+    // zero line
+    if (min < 0 && max > 0) {
+      ctx.strokeStyle = "rgba(231,195,107,0.45)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yOf(0));
+      ctx.lineTo(pad.l + w, yOf(0));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    const end = pts[pts.length - 1].equity;
+    const stroke = end >= 0 ? "#3ddc97" : "#f07178";
+    const fillTop = end >= 0 ? "rgba(61,220,151,0.22)" : "rgba(240,113,120,0.22)";
+
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOf(i),
+        y = yOf(p.equity);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.lineTo(xOf(pts.length - 1), yOf(0));
+    ctx.lineTo(xOf(0), yOf(0));
+    ctx.closePath();
+    const g = ctx.createLinearGradient(0, pad.t, 0, pad.t + h);
+    g.addColorStop(0, fillTop);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    // refill path for fill
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOf(i),
+        y = yOf(p.equity);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(xOf(pts.length - 1), yOf(min < 0 && max > 0 ? 0 : min));
+    // actually fill to bottom of chart? better fill to zero if possible, else to min
+    const base = 0;
+    const baseY = yOf(Math.max(min, Math.min(max, base)));
+    ctx.lineTo(xOf(pts.length - 1), baseY);
+    ctx.lineTo(xOf(0), baseY);
+    ctx.closePath();
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    // redraw stroke on top
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOf(i),
+        y = yOf(p.equity);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2.25;
+    ctx.stroke();
+
+    pts.forEach((p, i) => {
+      if (i === 0) return;
+      ctx.beginPath();
+      ctx.fillStyle = p.net >= 0 ? "#3ddc97" : "#f07178";
+      ctx.arc(xOf(i), yOf(p.equity), 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    canvas._eq = { xOf, yOf, pts, pad, w, h };
+
+    if (!canvas._bound) {
+      canvas._bound = true;
+      canvas.addEventListener("mousemove", (e) => onChartMove(e, canvas, tip));
+      canvas.addEventListener("mouseleave", () => {
+        tip.style.display = "none";
+        drawEquity(canvas, lastEquity);
+      });
+    }
+  }
+
+  function onChartMove(e, canvas, tip) {
+    const meta = canvas._eq;
+    if (!meta || meta.pts.length < 1) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    let best = 0,
+      bestD = 1e9;
+    meta.pts.forEach((p, i) => {
+      const d = Math.abs(meta.xOf(i) - x);
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    });
+    const p = meta.pts[best];
+    drawEquity(canvas, lastEquity);
+    const ctx = canvas.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cx = meta.xOf(best),
+      cy = meta.yOf(p.equity);
+    ctx.strokeStyle = "rgba(232,238,246,0.35)";
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(cx, meta.pad.t);
+    ctx.lineTo(cx, meta.pad.t + meta.h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.fillStyle = "#e8eef6";
+    ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    const when = p.datetime ? TJ.formatDateTime(p.datetime) : "起始";
+    tip.style.display = "block";
+    tip.innerHTML = `${escapeHtml(when)}<br>權益 ${fmtMoney(p.equity, true)}${
+      p.net ? "（本筆 " + fmtMoney(p.net, true) + "）" : ""
+    }`;
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.min(rect.width - tw - 8, Math.max(8, cx - tw / 2)) + "px";
+    tip.style.top = Math.max(8, cy - 52) + "px";
+  }
+
+  /* ---------- calculator ---------- */
+  function updateCalc() {
+    const box = $("#calcResult");
+    if (!box) return;
+    const contract = val("fContract") || val("fPreset") || "MNQ";
+    const unit = TJ.sizeUnit(contract);
+    const entry = val("fEntry");
+    const stop = val("fStop");
+    const target = val("fTarget");
+    const pv = val("fPoint") || TJ.defaultPointValueFor(contract, state.settings);
+    const size = TJ.suggestSize({
+      accountSize: val("calcAccount") || state.settings.accountSize,
+      riskPercent: val("calcRisk") || state.settings.riskPercent,
+      entry,
+      stop,
+      pointValue: pv,
+      contract,
+    });
+    if (!size.ok) {
+      box.innerHTML = `<div class="help">${escapeHtml(size.error)}</div>`;
+      return;
+    }
+    const c = TJ.computeTrade({
+      direction: $("#fDirShort") && $("#fDirShort").classList.contains("on") ? "short" : "long",
+      entry,
+      stop,
+      target,
+      size: size.contracts || 1,
+      pointValue: pv,
+      commission: val("fCommission") || 0,
+    });
+    const warnings = [];
+    const planWarn = TJ.checkPlan({
+      plannedRR: c.plannedRR,
+      minRR: state.settings.minRR,
+      stopDist: size.stopDist,
+      maxStopPoints: state.settings.maxStopPoints,
+      targetPresent: target !== "",
+    });
+    if (size.contracts === 0) {
+      warnings.push("以目前風險設定，帳戶額度不足以負擔 1 " + unit + "。請提高風險比例、縮小停損，或增加帳戶權益。");
+    }
+    const allOn = TJ.CONFLUENCE_KEYS.every(([k]) => checked("f_" + k));
+    const confHtml = allOn
+      ? `<div class="ok-tag">共振齊全：五個條件都已勾選</div>`
+      : `<div class="bad-tag">條件未齊：建議等 1H／5M EMA200 與 SNR、Fresh 都對齊再進場</div>`;
+    const sizeText = fmtSizeNum(size.contracts);
+    box.innerHTML = `
+      <div>
+        <div class="k" style="color:var(--dim);font-size:12px;font-weight:600;">建議${unit === "手" ? "手數" : "口數"}</div>
+        <div class="big">${sizeText}</div>
+      </div>
+      <div class="result-row"><span>停損距離</span><span class="mono">${size.stopDist.toFixed(2)} 點</span></div>
+      <div class="result-row"><span>每${unit}風險</span><span class="mono">${fmtMoney(size.riskPerContract, false)}</span></div>
+      <div class="result-row"><span>計畫風險額</span><span class="mono">${fmtMoney(size.riskAmount, false)}</span></div>
+      <div class="result-row"><span>實際風險（${sizeText} ${unit}）</span><span class="mono">${fmtMoney(size.actualRisk, false)}（${size.actualPct.toFixed(2)}%）</span></div>
+      ${c.plannedRR != null ? `<div class="result-row"><span>計畫盈虧比</span><span class="mono ${c.plannedRR < (state.settings.minRR || 1.5) ? "neg" : "pos"}">${c.plannedRR.toFixed(2)}</span></div>` : ""}
+      ${planWarn.map((w) => `<div class="warn">${escapeHtml(w.message)}</div>`).join("")}
+      ${warnings.map((w) => `<div class="warn">${escapeHtml(w)}</div>`).join("")}
+      ${confHtml}
+      <button class="btn btn-primary" type="button" id="btnFillTrade">套用建議${unit === "手" ? "手數" : "口數"}</button>
+    `;
+    const btn = $("#btnFillTrade");
+    if (btn) btn.addEventListener("click", fillTradeFromCalc);
+  }
+
+  function fillTradeFromCalc() {
+    const contract = val("fContract") || val("fPreset") || "MNQ";
+    const size = TJ.suggestSize({
+      accountSize: val("calcAccount") || state.settings.accountSize,
+      riskPercent: val("calcRisk") || state.settings.riskPercent,
+      entry: val("fEntry"),
+      stop: val("fStop"),
+      pointValue: val("fPoint") || TJ.defaultPointValueFor(contract, state.settings),
+      contract,
+    });
+    if (!size.ok || !size.contracts) {
+      toast(size.ok ? "建議倉位為 0，沒有套用。" : size.error);
+      return;
+    }
+    setVal("fSize", size.contracts);
+    updateFormMetrics();
+    toast("已套用建議倉位 " + fmtSizeNum(size.contracts) + " " + TJ.sizeUnit(contract));
+  }
+
+  function syncSettingsToCalc() {
+    setVal("calcAccount", state.settings.accountSize);
+    setVal("calcRisk", state.settings.riskPercent);
+  }
+
+  /* ---------- trade form ---------- */
+  function gatherForm() {
+    return TJ.normalizeTrade({
+      id: editingId || TJ.uid(),
+      datetime: val("fDatetime"),
+      contract: val("fContract") || "MNQ",
+      pointValue: val("fPoint"),
+      tick: val("fTick"),
+      direction: $("#fDirShort").classList.contains("on") ? "short" : "long",
+      size: val("fSize"),
+      entry: val("fEntry"),
+      stop: val("fStop"),
+      target: val("fTarget"),
+      exit: val("fExit"),
+      exitReason: val("fReason"),
+      commission: val("fCommission"),
+      stopType: val("fStopType"),
+      confluence: {
+        h1ema200: checked("f_h1ema200"),
+        m5ema200: checked("f_m5ema200"),
+        h1snr: checked("f_h1snr"),
+        m5snr: checked("f_m5snr"),
+        fresh: checked("f_fresh"),
+      },
+      notes: val("fNotes"),
+      screenshot: val("fShot"),
+    });
+  }
+
+  function updateFormMetrics() {
+    const t = gatherForm();
+    const c = TJ.computeTrade(t);
+    $("#mStopDist").textContent = c.stopDist == null ? "—" : c.stopDist.toFixed(2) + " 點";
+    $("#mRR").textContent = c.plannedRR == null ? "—" : c.plannedRR.toFixed(2);
+    $("#mRR").className = "v mono " + (c.plannedRR != null && c.plannedRR < (state.settings.minRR || 1.5) ? "neg" : "pos");
+    $("#mPts").textContent = c.isOpen ? "未平倉" : fmtPts(c.resultPts);
+    $("#mPts").className = "v mono " + (c.isOpen ? "neu" : clsPnL(c.resultPts));
+    $("#mNet").textContent = c.isOpen ? "—" : fmtMoney(c.net, true);
+    $("#mNet").className = "v mono " + (c.isOpen ? "neu" : clsPnL(c.net));
+    $("#mR").textContent = c.isOpen ? "—" : fmtR(c.r);
+    $("#mR").className = "v mono " + (c.isOpen ? "neu" : clsPnL(c.r));
+    const warns = TJ.checkPlan({
+      plannedRR: c.plannedRR,
+      minRR: state.settings.minRR,
+      stopDist: c.stopDist,
+      maxStopPoints: state.settings.maxStopPoints,
+      targetPresent: t.target !== "" && t.target != null,
+    });
+    $("#formWarns").innerHTML = warns.map((w) => `<div class="warn">${escapeHtml(w.message)}</div>`).join("");
+    const img = $("#shotPreview");
+    const url = (t.screenshot || "").trim();
+    if (isSafeImageUrl(url)) {
+      img.src = url;
+      img.style.display = "block";
+    } else {
+      img.removeAttribute("src");
+      img.style.display = "none";
+    }
+  }
+
+  function isSafeImageUrl(u) {
+    if (!u) return false;
+    try {
+      if (u.startsWith("data:")) return /^data:image\/(png|jpe?g|gif|webp|svg\+xml)/i.test(u);
+      const url = new URL(u);
+      return url.protocol === "http:" || url.protocol === "https:";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setDirButtons(shortId, longId, dir) {
+    document.getElementById(longId).classList.toggle("on", dir !== "short");
+    document.getElementById(shortId).classList.toggle("on", dir === "short");
+  }
+
+  function defaultsForNewTrade() {
+    const contract = state.settings.defaultContract || "MNQ";
+    const code = TJ.normalizeContractCode(contract);
+    return {
+      datetime: TJ.nowTaipeiInput(),
+      contract: code,
+      pointValue: TJ.defaultPointValueFor(code, state.settings),
+      tick: code === "US100" ? (state.settings.us100Tick || 0.1) : (TJ.PRESETS[code] ? TJ.PRESETS[code].tick : state.settings.defaultTick),
+      direction: "long",
+      size: code === "US100" ? 0.1 : 1,
+      commission: code === "US100" ? 0 : state.settings.defaultCommission,
+      stopType: "1H",
+    };
+  }
+
+  function openTradeForm(trade) {
+    const t = trade ? TJ.normalizeTrade(trade, state.settings) : TJ.normalizeTrade(defaultsForNewTrade(), state.settings);
+    editingId = trade && trade.id ? trade.id : null;
+    const title = $("#tradeFormTitle");
+    const hint = $("#tradeFormHint");
+    if (title) title.textContent = editingId ? "編輯交易" : "新增交易";
+    if (hint) hint.textContent = editingId ? "修改後按儲存" : "填完後按儲存";
+    setVal("fDatetime", TJ.normalizeDateTimeInput(t.datetime) || t.datetime || TJ.nowTaipeiInput());
+    setVal("fContract", t.contract);
+    setVal("fPoint", t.pointValue);
+    setVal("fTick", t.tick);
+    setVal("fSize", t.size);
+    setVal("fEntry", t.entry);
+    setVal("fStop", t.stop);
+    setVal("fTarget", t.target);
+    setVal("fExit", t.exit);
+    setVal("fReason", t.exitReason);
+    setVal("fCommission", t.commission);
+    setVal("fStopType", t.stopType);
+    setVal("fNotes", t.notes);
+    setVal("fShot", t.screenshot);
+    setDirButtons("fDirShort", "fDirLong", t.direction);
+    TJ.CONFLUENCE_KEYS.forEach(([k]) => setChecked("f_" + k, t.confluence[k]));
+    setVal("fPreset", TJ.PRESETS[t.contract] ? t.contract : "custom");
+    applyInstrument(val("fPreset"), false);
+    syncPointInputs("main");
+    updateFormMetrics();
+    updateCalc();
+    syncChkStyles($("#tradeForm"));
+    goTab("new");
+    const panel = $("#panel-new");
+    if (panel) panel.scrollTop = 0;
+  }
+
+  function saveTrade() {
+    const t = gatherForm();
+    if (!t.datetime) return toast("請填寫進場日期時間。");
+    if (t.entry == null || t.stop == null) return toast("請填寫進場價與停損價。");
+    if (t.size == null || t.size <= 0) return toast("口數必須大於 0。");
+    if (t.entry === t.stop) return toast("進場價與停損價不可相同。");
+    const idx = state.trades.findIndex((x) => x.id === t.id);
+    if (idx >= 0) state.trades[idx] = t;
+    else state.trades.push(t);
+    persist();
+    goTab("list");
+    render();
+    toast(editingId ? "已更新交易。" : "已新增交易。");
+  }
+
+  function deleteTrade(id) {
+    const idx = state.trades.findIndex((x) => x.id === id);
+    if (idx < 0) return;
+    const copy = state.trades[idx];
+    state.trades.splice(idx, 1);
+    persist();
+    render();
+    undo = copy;
+    toast("已刪除交易。", "復原", () => {
+      if (undo) {
+        state.trades.push(undo);
+        undo = null;
+        persist();
+        render();
+      }
+    });
+  }
+
+  /* ---------- settings / io ---------- */
+  function openSettings() {
+    setVal("sAccount", state.settings.accountSize);
+    setVal("sRisk", state.settings.riskPercent);
+    setVal("sMaxStop", state.settings.maxStopPoints);
+    setVal("sMinRR", state.settings.minRR);
+    setVal("sCommission", state.settings.defaultCommission);
+    setVal("sContract", state.settings.defaultContract);
+    setVal("sPoint", state.settings.defaultPointValue);
+    setVal("sTick", state.settings.defaultTick);
+    setVal("sUs100Point", state.settings.us100PointValue != null ? state.settings.us100PointValue : 1);
+  }
+  function saveSettings() {
+    const acc = TJ.num(val("sAccount"));
+    const risk = TJ.num(val("sRisk"));
+    if (acc == null || acc <= 0) return toast("帳戶權益必須大於 0。");
+    if (risk == null || risk <= 0) return toast("單筆風險必須大於 0。");
+    state.settings.accountSize = acc;
+    state.settings.riskPercent = risk;
+    state.settings.maxStopPoints = TJ.num(val("sMaxStop"));
+    state.settings.minRR = TJ.num(val("sMinRR")) != null ? TJ.num(val("sMinRR")) : 1.5;
+    state.settings.defaultCommission = TJ.num(val("sCommission")) != null ? TJ.num(val("sCommission")) : 1.24;
+    state.settings.defaultContract = TJ.normalizeContractCode(val("sContract") || "MNQ");
+    const us100pv = TJ.num(val("sUs100Point"));
+    state.settings.us100PointValue = us100pv != null && us100pv > 0 ? us100pv : 1;
+    if (state.settings.defaultContract === "US100") {
+      state.settings.defaultPointValue = state.settings.us100PointValue;
+      state.settings.defaultTick = state.settings.us100Tick || 0.1;
+    } else {
+      state.settings.defaultPointValue = TJ.num(val("sPoint")) != null ? TJ.num(val("sPoint")) : 2;
+      state.settings.defaultTick = TJ.num(val("sTick")) != null ? TJ.num(val("sTick")) : 0.25;
+    }
+    persist();
+    syncSettingsToCalc();
+    render();
+    toast("設定已儲存。");
+  }
+
+  function renderStatsChips() {
+    const box = $("#statsContractChips");
+    if (!box) return;
+    const names = Array.from(new Set(["MNQ", "US100"].concat(state.trades.map((t) => t.contract).filter(Boolean))));
+    const cur = filters.contract || "all";
+    const chips = [["all", "全部"]].concat(names.map((n) => [n, instrumentShort(n)]));
+    box.innerHTML = chips.map(([v, label]) => {
+      const on = cur === v ? " on" : "";
+      return `<button type="button" class="chip${on}" data-contract="${escapeHtml(v)}">${escapeHtml(label)}</button>`;
+    }).join("");
+  }
+
+  function isIOS() {
+    const ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    // iPadOS 13+ reports as Mac
+    if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+    return false;
+  }
+
+  function isStandalone() {
+    return (
+      window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+    );
+  }
+
+  function canShareFiles(file) {
+    try {
+      return !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  let exportObjectUrl = null;
+  function closeExportSheet() {
+    closeModal("exportSheet");
+    if (exportObjectUrl) {
+      try { URL.revokeObjectURL(exportObjectUrl); } catch (e) {}
+      exportObjectUrl = null;
+    }
+  }
+
+  function openExportSheet(filename, url, file) {
+    if (exportObjectUrl && exportObjectUrl !== url) {
+      try { URL.revokeObjectURL(exportObjectUrl); } catch (e) {}
+    }
+    exportObjectUrl = url;
+    const link = document.getElementById("exportOpenLink");
+    link.href = url;
+    link.setAttribute("download", filename);
+    document.getElementById("exportFileName").textContent = filename;
+    const shareBtn = document.getElementById("btnShareFile");
+    shareBtn.style.display = file && (canShareFiles(file) || navigator.share) ? "" : "none";
+    shareBtn.onclick = async () => {
+      try {
+        if (canShareFiles(file)) {
+          await navigator.share({ files: [file], title: filename });
+          closeExportSheet();
+          toast("已分享「" + filename + "」。");
+          return;
+        }
+        if (navigator.share) {
+          await navigator.share({ title: filename, text: filename, url: url });
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        toast("無法開啟分享選單，請改用「開啟檔案」。");
+      }
+    };
+    openModal("exportSheet");
+  }
+
+  async function download(filename, content, mime) {
+    const type = mime || "text/plain;charset=utf-8";
+    const blob = new Blob([content], { type: type });
+    let file = null;
+    try {
+      file = new File([blob], filename, { type: type });
+    } catch (e) {
+      file = null;
+    }
+
+    // iPhone Safari often ignores <a download>. Prefer the system share sheet,
+    // otherwise open the blob so it can be saved from the share menu.
+    if (isIOS()) {
+      if (file && canShareFiles(file)) {
+        try {
+          await navigator.share({ files: [file], title: filename });
+          toast("已分享「" + filename + "」。");
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      openExportSheet(filename, url, file);
+      return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.rel = "noopener";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+      a.remove();
+    }, 4000);
+    toast("已匯出「" + filename + "」。");
+  }
+
+  function exportCSV() {
+    return download(`交易紀錄_洪銳翔_${fileStamp()}.csv`, TJ.toCSV(state.trades), "text/csv;charset=utf-8");
+  }
+  function exportJSON() {
+    return download(`交易紀錄_洪銳翔_備份_${fileStamp()}.json`, TJ.toJSONBackup(state), "application/json");
+  }
+
+  function importFile(kind) {
+    const inp = $("#fileInput");
+    inp.setAttribute("data-kind", kind);
+    inp.value = "";
+    inp.click();
+  }
+
+  function onFile(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const kind = e.target.getAttribute("data-kind");
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        let incoming;
+        if (kind === "json") {
+          const parsed = TJ.fromJSONBackup(String(reader.result));
+          const mode = confirm("確定要還原備份嗎？按「確定」會取代現有交易與設定；按「取消」只附加交易、不改設定。");
+          if (mode) {
+            state = parsed;
+          } else {
+            incoming = parsed.trades;
+            incoming.forEach((t) => {
+              t.id = TJ.uid();
+              state.trades.push(t);
+            });
+          }
+        } else {
+          incoming = TJ.tradesFromCSV(String(reader.result));
+          if (!incoming.length) return toast("CSV 裡沒有讀到交易。");
+          const replace = state.trades.length
+            ? confirm(`讀到 ${incoming.length} 筆交易。確定取代現有紀錄？按「取消」則附加到後面。`)
+            : false;
+          if (replace) state.trades = incoming;
+          else {
+            incoming.forEach((t) => {
+              t.id = TJ.uid();
+              state.trades.push(t);
+            });
+          }
+        }
+        persist();
+        render();
+        toast("匯入完成。");
+      } catch (err) {
+        toast("匯入失敗：" + (err && err.message ? err.message : "格式不正確"));
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function loadSample() {
+    if (state.trades.length && !confirm("載入範例會取代目前的交易紀錄，確定嗎？")) return;
+    state.trades = TJ.sampleTrades();
+    persist();
+    render();
+    goTab("list");
+    toast("已載入 12 筆範例交易（可再清空）。");
+  }
+
+  function clearAll() {
+    if (!confirm("確定要清空全部交易紀錄？此動作可用備份還原，但畫面會立刻變空。")) return;
+    const backup = state.trades.slice();
+    state.trades = [];
+    persist();
+    render();
+    toast("已清空交易。", "復原", () => {
+      state.trades = backup;
+      persist();
+      render();
+    });
+  }
+
+  /* ---------- events ---------- */
+  function bind() {
+    function on(id, ev, fn) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(ev, fn);
+    }
+    on("btnNew", "click", () => openTradeForm(null));
+    on("btnExportCsv", "click", exportCSV);
+    on("btnExportJson", "click", exportJSON);
+    on("btnImportCsv", "click", () => importFile("csv"));
+    on("btnImportJson", "click", () => importFile("json"));
+    on("btnSample", "click", loadSample);
+    on("btnClear", "click", clearAll);
+    on("fileInput", "change", onFile);
+
+    on("btnSaveTrade", "click", saveTrade);
+    on("btnCancelTrade", "click", () => openTradeForm(null));
+    on("btnSaveSettings", "click", saveSettings);
+    $$("[data-close]").forEach((b) => b.addEventListener("click", () => {
+      const id = b.getAttribute("data-close");
+      if (id === "exportSheet") closeExportSheet();
+      else closeModal(id);
+    }));
+
+    $$(".overlay").forEach((ov) => {
+      ov.addEventListener("click", (e) => {
+        if (e.target === ov) {
+          if (ov.id === "exportSheet") closeExportSheet();
+          else ov.classList.remove("open");
+        }
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const sheet = document.getElementById("exportSheet");
+        if (sheet && sheet.classList.contains("open")) closeExportSheet();
+        $$(".overlay.open").forEach((ov) => ov.classList.remove("open"));
+      }
+    });
+
+    $$(".tab-bar [data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => goTab(btn.getAttribute("data-tab")));
+    });
+    const scroller = $("#tabsScroller");
+    if (scroller) {
+      scroller.addEventListener("scroll", onScrollerScroll, { passive: true });
+    }
+    window.addEventListener("resize", () => {
+      snapActiveTab();
+      const stats = TJ.computeStats(state.trades, filters);
+      drawEquity($("#equityChart"), stats.overall.equity);
+    });
+    window.addEventListener("orientationchange", () => setTimeout(snapActiveTab, 300));
+
+    ["fDirLong", "fDirShort"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("click", () => {
+        setDirButtons("fDirShort", "fDirLong", id === "fDirShort" ? "short" : "long");
+        updateFormMetrics();
+        updateCalc();
+      });
+    });
+
+    on("fPreset", "change", () => {
+      const v = val("fPreset");
+      applyInstrument(v, true);
+      updateFormMetrics();
+      updateCalc();
+    });
+    on("sContract", "change", () => {
+      const v = val("sContract");
+      if (v === "US100") {
+        setVal("sPoint", state.settings.us100PointValue || 1);
+        setVal("sTick", state.settings.us100Tick || 0.1);
+      } else if (TJ.PRESETS[v]) {
+        setVal("sPoint", TJ.PRESETS[v].pointValue);
+        setVal("sTick", TJ.PRESETS[v].tick);
+      }
+    });
+
+    const form = $("#tradeForm");
+    if (form) {
+      form.addEventListener("input", (e) => {
+        if (e.target && e.target.id === "fPointAdvanced") syncPointInputs("adv");
+        else if (e.target && e.target.id === "fPoint") syncPointInputs("main");
+        updateFormMetrics();
+        updateCalc();
+      });
+      form.addEventListener("change", () => {
+        syncChkStyles(form);
+        updateFormMetrics();
+        updateCalc();
+      });
+    }
+    const calcPanel = $("#calcPanel");
+    if (calcPanel) {
+      calcPanel.addEventListener("input", updateCalc);
+      calcPanel.addEventListener("change", () => {
+        const acc = TJ.num(val("calcAccount"));
+        const risk = TJ.num(val("calcRisk"));
+        if (acc && acc > 0) state.settings.accountSize = acc;
+        if (risk && risk > 0) state.settings.riskPercent = risk;
+        persist();
+        updateCalc();
+      });
+    }
+
+    const chips = $("#statsContractChips");
+    if (chips) {
+      chips.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-contract]");
+        if (!b) return;
+        filters.contract = b.getAttribute("data-contract");
+        setVal("filterContract", filters.contract);
+        render();
+      });
+    }
+
+    $("#filterFrom").addEventListener("change", () => {
+      filters.from = val("filterFrom");
+      render();
+    });
+    $("#filterTo").addEventListener("change", () => {
+      filters.to = val("filterTo");
+      render();
+    });
+    $("#filterContract").addEventListener("change", () => {
+      filters.contract = val("filterContract");
+      render();
+    });
+    $("#filterStopType").addEventListener("change", () => {
+      filters.stopType = val("filterStopType");
+      render();
+    });
+    $$("#dirSeg button").forEach((b) => {
+      b.addEventListener("click", () => {
+        $$("#dirSeg button").forEach((x) => x.classList.remove("on"));
+        b.classList.add("on");
+        filters.direction = b.getAttribute("data-dir");
+        render();
+      });
+    });
+    $("#btnResetFilters").addEventListener("click", () => {
+      filters = { from: "", to: "", direction: "all", contract: "all", stopType: "all" };
+      setVal("filterFrom", "");
+      setVal("filterTo", "");
+      setVal("filterContract", "all");
+      setVal("filterStopType", "all");
+      $$("#dirSeg button").forEach((x) => x.classList.toggle("on", x.getAttribute("data-dir") === "all"));
+      render();
+    });
+
+    function onListClick(e) {
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      const row = e.target.closest("[data-id]");
+      const id = row && row.getAttribute("data-id");
+      if (!id) return;
+      if (btn.getAttribute("data-act") === "edit") {
+        const t = state.trades.find((x) => x.id === id);
+        if (t) openTradeForm(t);
+      } else if (btn.getAttribute("data-act") === "del") {
+        if (confirm("確定刪除這筆交易？")) deleteTrade(id);
+      }
+    }
+    $("#tradeTableBody").addEventListener("click", onListClick);
+    $("#tradeCards").addEventListener("click", onListClick);
+
+    function redrawChart() {
+      const stats = TJ.computeStats(state.trades, filters);
+      drawEquity($("#equityChart"), stats.overall.equity);
+    }
+    window.addEventListener("resize", redrawChart);
+    window.addEventListener("orientationchange", () => setTimeout(redrawChart, 300));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") redrawChart();
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", redrawChart);
+    }
+    const cancelExport = document.getElementById("btnExportCancel");
+    if (cancelExport) cancelExport.addEventListener("click", closeExportSheet);
+  }
+
+  function init() {
+    state = TJ.loadState();
+    syncSettingsToCalc();
+    bind();
+    openSettings();
+    openTradeForm(null);
+    syncChkStyles();
+    showStorageWarn();
+    const hint = document.getElementById("iosInstallHint");
+    if (hint) hint.classList.toggle("hidden", !(isIOS() && !isStandalone()));
+    render();
+    goTab("new", false);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
