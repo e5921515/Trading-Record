@@ -814,6 +814,51 @@ footer.page-foot { margin-top: 18px; }
 
 .fold:not([open]) > :not(summary) { display: none !important; }
 
+/* In-page confirm: stays a compact sheet on iPhone (do not go full-screen) */
+body.modal-open .tabs-scroller {
+  overflow: hidden;
+}
+.overlay.confirm-overlay {
+  z-index: 90;
+  padding: max(16px, var(--safe-top)) max(16px, var(--safe-right)) max(16px, var(--safe-bottom)) max(16px, var(--safe-left));
+  align-items: center;
+  justify-content: center;
+}
+.overlay.confirm-overlay .modal-confirm {
+  width: min(420px, 100%);
+  height: auto;
+  max-height: min(80dvh, calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom)));
+  min-height: 0;
+  border-radius: 16px;
+  margin: 0;
+}
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.confirm-actions .btn {
+  min-height: 44px;
+  flex: 1 1 auto;
+}
+@media (max-width: 800px) {
+  .overlay.confirm-overlay {
+    padding: max(16px, var(--safe-top)) max(16px, var(--safe-right)) max(16px, var(--safe-bottom)) max(16px, var(--safe-left));
+    align-items: center;
+    justify-content: center;
+  }
+  .overlay.confirm-overlay .modal,
+  .overlay.confirm-overlay .modal-confirm {
+    width: min(420px, 100%);
+    height: auto;
+    max-height: min(80dvh, calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom)));
+    min-height: 0;
+    border-radius: 16px;
+    margin: 0;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -1230,6 +1275,23 @@ footer.page-foot { margin-top: 18px; }
         <button class="btn btn-ghost" type="button" id="btnExportCancel">完成</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="overlay confirm-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+  <div class="modal modal-sm modal-confirm">
+    <header>
+      <h3 id="confirmTitle">請確認</h3>
+      <button class="btn btn-ghost icon-btn" type="button" id="btnConfirmDismiss" aria-label="關閉">✕</button>
+    </header>
+    <div class="body">
+      <p id="confirmMessage" class="help" style="font-size:15px;color:var(--text);line-height:1.6;margin:0;"></p>
+    </div>
+    <footer class="confirm-actions">
+      <button class="btn btn-ghost" type="button" id="btnConfirmCancel">取消</button>
+      <button class="btn" type="button" id="btnConfirmAlt" hidden>附加</button>
+      <button class="btn btn-danger" type="button" id="btnConfirmOk">確定</button>
+    </footer>
   </div>
 </div>
 
@@ -2444,12 +2506,57 @@ footer.page-foot { margin-top: 18px; }
 
   function openModal(id) {
     const el = document.getElementById(id);
+    if (!el) return;
     el.classList.add("open");
-    const focus = el.querySelector("input, select, textarea, button");
-    if (focus) setTimeout(() => focus.focus(), 30);
+    document.body.classList.add("modal-open");
   }
   function closeModal(id) {
-    document.getElementById(id).classList.remove("open");
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("open");
+    if (!document.querySelector(".overlay.open")) document.body.classList.remove("modal-open");
+    if (id === "confirmModal") settleConfirm(false);
+  }
+
+  /* In-page confirm. Native window.confirm/alert/prompt are often
+     suppressed or always return false in iOS standalone PWAs. */
+  let confirmResolver = null;
+  function settleConfirm(value) {
+    const fn = confirmResolver;
+    confirmResolver = null;
+    if (fn) fn(value);
+  }
+  function askConfirm({ title, message, okText, cancelText, altText, danger } = {}) {
+    return new Promise((resolve) => {
+      if (confirmResolver) settleConfirm(false);
+      const overlay = document.getElementById("confirmModal");
+      const titleEl = document.getElementById("confirmTitle");
+      const msgEl = document.getElementById("confirmMessage");
+      const okBtn = document.getElementById("btnConfirmOk");
+      const cancelBtn = document.getElementById("btnConfirmCancel");
+      const altBtn = document.getElementById("btnConfirmAlt");
+      if (!overlay || !okBtn || !cancelBtn) {
+        resolve(false);
+        return;
+      }
+      if (titleEl) titleEl.textContent = title || "請確認";
+      if (msgEl) msgEl.textContent = message || "";
+      okBtn.textContent = okText || "確定";
+      cancelBtn.textContent = cancelText || "取消";
+      okBtn.classList.toggle("btn-danger", !!danger);
+      okBtn.classList.toggle("btn-primary", !danger);
+      if (altBtn) {
+        if (altText) {
+          altBtn.textContent = altText;
+          altBtn.hidden = false;
+          altBtn.classList.remove("hidden");
+        } else {
+          altBtn.hidden = true;
+          altBtn.classList.add("hidden");
+        }
+      }
+      confirmResolver = resolve;
+      openModal("confirmModal");
+    });
   }
 
   const TAB_ORDER = ["new", "list", "stats", "settings"];
@@ -3355,33 +3462,55 @@ footer.page-foot { margin-top: 18px; }
     if (!file) return;
     const kind = e.target.getAttribute("data-kind");
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
         let incoming;
         if (kind === "json") {
           const parsed = TJ.fromJSONBackup(String(reader.result));
-          const mode = confirm("確定要還原備份嗎？按「確定」會取代現有交易與設定；按「取消」只附加交易、不改設定。");
-          if (mode) {
+          const choice = await askConfirm({
+            title: "還原備份",
+            message: "要取代現有的交易與設定，還是只把備份裡的交易附加到現有紀錄後面？",
+            okText: "取代全部",
+            altText: "只附加交易",
+            cancelText: "取消",
+            danger: true,
+          });
+          if (choice === true) {
             state = parsed;
-          } else {
+          } else if (choice === "alt") {
             incoming = parsed.trades;
             incoming.forEach((t) => {
               t.id = TJ.uid();
               state.trades.push(t);
             });
+          } else {
+            toast("已取消還原。");
+            return;
           }
         } else {
           incoming = TJ.tradesFromCSV(String(reader.result));
           if (!incoming.length) return toast("CSV 裡沒有讀到交易。");
-          const replace = state.trades.length
-            ? confirm(`讀到 ${incoming.length} 筆交易。確定取代現有紀錄？按「取消」則附加到後面。`)
-            : false;
-          if (replace) state.trades = incoming;
-          else {
-            incoming.forEach((t) => {
-              t.id = TJ.uid();
-              state.trades.push(t);
+          if (state.trades.length) {
+            const choice = await askConfirm({
+              title: "匯入 CSV",
+              message: "讀到 " + incoming.length + " 筆交易。要取代現有紀錄，還是附加到後面？",
+              okText: "取代",
+              altText: "附加",
+              cancelText: "取消",
+              danger: true,
             });
+            if (choice === true) state.trades = incoming;
+            else if (choice === "alt") {
+              incoming.forEach((t) => {
+                t.id = TJ.uid();
+                state.trades.push(t);
+              });
+            } else {
+              toast("已取消匯入。");
+              return;
+            }
+          } else {
+            state.trades = incoming;
           }
         }
         persist();
@@ -3394,8 +3523,17 @@ footer.page-foot { margin-top: 18px; }
     reader.readAsText(file, "utf-8");
   }
 
-  function loadSample() {
-    if (state.trades.length && !confirm("載入範例會取代目前的交易紀錄，確定嗎？")) return;
+  async function loadSample() {
+    if (state.trades.length) {
+      const ok = await askConfirm({
+        title: "載入範例資料",
+        message: "載入範例會取代目前的交易紀錄，確定嗎？",
+        okText: "載入範例",
+        cancelText: "取消",
+        danger: true,
+      });
+      if (!ok) return;
+    }
     state.trades = TJ.sampleTrades();
     persist();
     render();
@@ -3403,8 +3541,15 @@ footer.page-foot { margin-top: 18px; }
     toast("已載入 12 筆範例交易（可再清空）。");
   }
 
-  function clearAll() {
-    if (!confirm("確定要清空全部交易紀錄？此動作可用備份還原，但畫面會立刻變空。")) return;
+  async function clearAll() {
+    const ok = await askConfirm({
+      title: "清空全部",
+      message: "確定要清空全部交易紀錄？此動作可用備份還原，但畫面會立刻變空。",
+      okText: "清空",
+      cancelText: "取消",
+      danger: true,
+    });
+    if (!ok) return;
     const backup = state.trades.slice();
     state.trades = [];
     persist();
@@ -3440,20 +3585,58 @@ footer.page-foot { margin-top: 18px; }
       else closeModal(id);
     }));
 
+    const confirmOk = document.getElementById("btnConfirmOk");
+    const confirmCancel = document.getElementById("btnConfirmCancel");
+    const confirmAlt = document.getElementById("btnConfirmAlt");
+    const confirmDismiss = document.getElementById("btnConfirmDismiss");
+    if (confirmOk) confirmOk.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const ov = document.getElementById("confirmModal");
+      if (ov) ov.classList.remove("open");
+      if (!document.querySelector(".overlay.open")) document.body.classList.remove("modal-open");
+      settleConfirm(true);
+    });
+    if (confirmCancel) confirmCancel.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeModal("confirmModal");
+    });
+    if (confirmDismiss) confirmDismiss.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeModal("confirmModal");
+    });
+    if (confirmAlt) confirmAlt.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const ov = document.getElementById("confirmModal");
+      if (ov) ov.classList.remove("open");
+      if (!document.querySelector(".overlay.open")) document.body.classList.remove("modal-open");
+      settleConfirm("alt");
+    });
+
     $$(".overlay").forEach((ov) => {
       ov.addEventListener("click", (e) => {
         if (e.target === ov) {
           if (ov.id === "exportSheet") closeExportSheet();
-          else ov.classList.remove("open");
+          else closeModal(ov.id);
         }
       });
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        const sheet = document.getElementById("exportSheet");
-        if (sheet && sheet.classList.contains("open")) closeExportSheet();
-        $$(".overlay.open").forEach((ov) => ov.classList.remove("open"));
+      if (e.key !== "Escape") return;
+      const sheet = document.getElementById("exportSheet");
+      if (sheet && sheet.classList.contains("open")) {
+        closeExportSheet();
+        return;
       }
+      const confirmOv = document.getElementById("confirmModal");
+      if (confirmOv && confirmOv.classList.contains("open")) {
+        closeModal("confirmModal");
+        return;
+      }
+      $$(".overlay.open").forEach((ov) => closeModal(ov.id));
     });
 
     $$(".tab-bar [data-tab]").forEach((btn) => {
@@ -3569,21 +3752,30 @@ footer.page-foot { margin-top: 18px; }
       render();
     });
 
-    function onListClick(e) {
-      const btn = e.target.closest("[data-act]");
-      if (!btn) return;
-      const row = e.target.closest("[data-id]");
+    async function onListAction(btn) {
+      const act = btn.getAttribute("data-act");
+      const row = btn.closest("[data-id]");
       const id = row && row.getAttribute("data-id");
       if (!id) return;
-      if (btn.getAttribute("data-act") === "edit") {
+      if (act === "edit") {
         const t = state.trades.find((x) => x.id === id);
         if (t) openTradeForm(t);
-      } else if (btn.getAttribute("data-act") === "del") {
-        if (confirm("確定刪除這筆交易？")) deleteTrade(id);
+      } else if (act === "del") {
+        const ok = await askConfirm({
+          title: "刪除交易",
+          message: "確定刪除這筆交易？",
+          okText: "刪除",
+          cancelText: "取消",
+          danger: true,
+        });
+        if (ok) deleteTrade(id);
       }
     }
-    $("#tradeTableBody").addEventListener("click", onListClick);
-    $("#tradeCards").addEventListener("click", onListClick);
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest && e.target.closest("[data-act]");
+      if (!btn) return;
+      onListAction(btn);
+    });
 
     function redrawChart() {
       const stats = TJ.computeStats(state.trades, filters);
